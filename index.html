@@ -291,6 +291,10 @@ select.field{color-scheme:dark}
         <div class="full"><label class="field-label">Trip notes</label><textarea class="field" id="tripNotes"></textarea></div>
         <div class="full"><label class="field-label">Trip summary (optional)</label><textarea class="field" id="tripSummary"></textarea></div>
       </div>
+      <div class="full" style="margin-top:12px">
+  <button class="btn secondary" type="button" id="fetchTripWeatherBtn" onclick="fetchTripWeather()">☁ Fetch Weather for This Trip</button>
+  <div id="tripWeatherStatus" class="muted small" style="margin-top:8px" role="status"></div>
+</div>
       <div class="form-actions"><button class="btn" type="submit" id="saveTripBtn">Save trip</button><button class="btn ghost" type="button" onclick="closeTripForm()">Cancel</button></div>
       <div id="tripMessage" class="auth-message" role="status"></div>
     </form>
@@ -880,7 +884,140 @@ function renderDashboardRecent() {
       <span class="pill">${escapeHTML(item.kind.toUpperCase())}</span>
     </div>`).join('');
 }
+/* AUTOMATIC TRIP WEATHER */
+async function fetchTripWeather() {
+  const button = $('fetchTripWeatherBtn');
+  const status = $('tripWeatherStatus');
+  const lakeId = $('tripLake').value;
+  const tripDate = $('tripStarted').value;
 
+  if (!lakeId) {
+    status.textContent = 'Choose a saved lake first.';
+    return;
+  }
+
+  if (!tripDate) {
+    status.textContent = 'Choose the trip date and time first.';
+    return;
+  }
+
+  const lake = lakes.find(item => item.id === lakeId);
+  if (!lake) {
+    status.textContent = 'Could not find that saved lake.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Finding lake location and retrieving weather...';
+
+  try {
+    const locationQuery = [lake.name, lake.state, lake.country]
+      .filter(Boolean).join(' ');
+
+    const geoResponse = await fetch(
+      'https://geocoding-api.open-meteo.com/v1/search?name=' +
+      encodeURIComponent(locationQuery) + '&count=10&language=en&format=json'
+    );
+
+    if (!geoResponse.ok) throw new Error('Could not find lake location.');
+
+    const geoData = await geoResponse.json();
+    if (!geoData.results?.length) {
+      throw new Error('Lake not found. Check its name and state.');
+    }
+
+    const location = geoData.results[0];
+    const selectedDate = tripDate.slice(0, 10);
+    const selectedHour = Number(tripDate.slice(11, 13));
+    const today = new Date().toISOString().slice(0, 10);
+
+    const daysFromToday = (
+      new Date(selectedDate + 'T12:00:00') -
+      new Date(today + 'T12:00:00')
+    ) / 86400000;
+
+    let endpoint;
+    let extraParams = '';
+
+    if (daysFromToday >= -7 && daysFromToday <= 16) {
+      endpoint = 'https://api.open-meteo.com/v1/forecast';
+      extraParams = '&past_days=7&forecast_days=16';
+    } else if (daysFromToday < -7) {
+      endpoint = 'https://archive-api.open-meteo.com/v1/archive';
+    } else {
+      throw new Error('Forecast is available up to 16 days ahead.');
+    }
+
+    const params = new URLSearchParams({
+      latitude: location.latitude,
+      longitude: location.longitude,
+      start_date: selectedDate,
+      end_date: selectedDate,
+      hourly: 'temperature_2m,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m',
+      temperature_unit: 'fahrenheit',
+      wind_speed_unit: 'mph',
+      timezone: 'auto'
+    });
+
+    const response = await fetch(endpoint + '?' + params + extraParams);
+    if (!response.ok) throw new Error('Weather data unavailable for this date.');
+
+    const weather = await response.json();
+    const hourly = weather.hourly;
+
+    if (!hourly?.time?.length) throw new Error('No weather data found.');
+
+    let index = hourly.time.findIndex(time =>
+      Number(time.slice(11, 13)) === selectedHour
+    );
+
+    if (index < 0) index = 0;
+
+    const temperature = hourly.temperature_2m[index];
+    const wind = hourly.wind_speed_10m[index];
+    const direction = hourly.wind_direction_10m[index];
+    const clouds = hourly.cloud_cover[index];
+    const pressure = hourly.surface_pressure[index];
+    const code = hourly.weather_code[index];
+
+    const compass = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+
+    const descriptions = {
+      0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
+      45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',
+      55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',
+      71:'Light snow',73:'Snow',75:'Heavy snow',
+      80:'Rain showers',81:'Rain showers',82:'Heavy rain showers',
+      95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with heavy hail'
+    };
+
+    if (temperature != null) $('tripAir').value = temperature;
+    if (wind != null) $('tripWind').value = wind;
+    if (direction != null) $('tripWindDirection').value =
+      compass[Math.round(direction / 22.5) % 16];
+
+    if (code != null) $('tripWeather').value =
+      descriptions[code] || 'Variable conditions';
+
+    if (clouds != null) $('tripCloud').value =
+      clouds <= 10 ? 'Sunny / Clear' :
+      clouds <= 35 ? 'Mostly sunny' :
+      clouds <= 65 ? 'Partly cloudy' :
+      clouds <= 85 ? 'Mostly cloudy' : 'Overcast';
+
+    if (pressure != null) {
+      $('tripPressure').value = (pressure / 33.8638867).toFixed(2);
+    }
+
+    status.textContent = 'Weather loaded for ' + location.name +
+      '. Review the values before saving.';
+
+  } catch (error) {
+    status.textContent = 'Weather lookup failed: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 /* TRIP FORM */
 
 function openTripForm() {
