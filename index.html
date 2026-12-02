@@ -10,7 +10,7 @@
 :root{--bg:#0b100e;--panel:#121b17;--panel2:#17231d;--line:#26372e;--green:#70d58b;--lime:#b7ef68;--muted:#93a69a;--white:#f2f7f3;--red:#ff9b91}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1b3426 0,transparent 36%),var(--bg);color:var(--white);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-button,input{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth-card{width:min(100%,440px);background:linear-gradient(145deg,#17231d,#111914);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 20px 70px #0005}
@@ -42,6 +42,8 @@ button{cursor:pointer;border:0}
 .btn{background:var(--lime);color:#102016;border-radius:10px;padding:11px 15px;font-weight:800}
 .btn.secondary{background:#20352a;color:var(--white);border:1px solid #355240}
 .btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.btn.danger{background:#492521;color:#ffd5d0;border:1px solid #75413a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
 .card{background:linear-gradient(145deg,#17231d,#111914);border:1px solid var(--line);border-radius:16px;padding:18px}
 .stat{font-size:28px;font-weight:850;letter-spacing:-1px;margin:7px 0 0}
@@ -52,7 +54,7 @@ button{cursor:pointer;border:0}
 .lake strong{font-size:23px}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#20382a;border:1px solid #34543e;color:var(--lime);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.activity{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+.activity{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:12px 0}
 .activity:first-of-type{border-top:0}
 .activity strong{display:block}
 .profile{display:flex;align-items:center;gap:15px;margin:15px 0 20px}
@@ -67,16 +69,57 @@ button{cursor:pointer;border:0}
 .privacy-row strong{display:block}
 .privacy-row small{color:var(--muted)}
 .field{width:100%;background:#0b120e;color:var(--white);border:1px solid var(--line);padding:12px;border-radius:10px;margin:6px 0 13px}
+.field:focus{outline:1px solid var(--green);border-color:var(--green)}
+label.field-label{display:block;color:var(--muted);font-size:13px;margin-top:5px}
+textarea.field{min-height:85px;resize:vertical}
+select.field{color-scheme:dark}
 .notice{border:1px solid #685a2c;background:#292617;color:#e9d99b;padding:12px 14px;border-radius:11px;font-size:13px;margin:18px 0}
+.notice.error{border-color:#75413a;background:#301d1b;color:#ffd5d0}
 .empty{padding:32px;text-align:center;color:var(--muted)}
 .mobile{display:none}
-@media(max-width:850px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:3;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 8px 6px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px}.nav b{width:auto;margin-right:5px}.side-note{display:none}.main{padding:22px 15px 35px}.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.mobile{display:block}}
-@media(max-width:430px){.cards{gap:8px}.card{padding:14px}.stat{font-size:24px}.top{align-items:flex-start}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .field{width:auto;min-width:160px;margin:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}
+.form-grid .full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.record{border-top:1px solid var(--line);padding:16px 0}
+.record:first-child{border-top:0}
+.record-title{font-size:16px;font-weight:800}
+.record-meta{color:var(--muted);font-size:13px;margin-top:3px}
+.record-details{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.record-details span{font-size:12px;color:#c3d4c8;background:#20352a;padding:5px 8px;border-radius:7px}
+.record-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.record-actions button{padding:7px 10px;font-size:12px}
+.subheading{font-size:18px;margin:0 0 12px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.loading{padding:20px;text-align:center;color:var(--muted)}
+.small{font-size:12px}
+@media(max-width:850px){
+.app{grid-template-columns:1fr}
+.side{position:sticky;top:0;z-index:3;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{margin:0 0 8px 6px}
+.nav{display:flex;overflow:auto}
+.nav button{white-space:nowrap;padding:9px}
+.nav b{width:auto;margin-right:5px}
+.side-note{display:none}
+.main{padding:22px 15px 35px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.layout{grid-template-columns:1fr}
+.mobile{display:block}
+}
+@media(max-width:500px){
+.cards{gap:8px}
+.card{padding:14px}
+.stat{font-size:24px}
+.top{align-items:flex-start}
+.form-grid{grid-template-columns:1fr}
+.form-grid .full{grid-column:auto}
+.toolbar .field{width:100%}
+}
 </style>
 </head>
 <body>
 
-<!-- SIGN IN / SIGN UP -->
 <div class="auth-wrap" id="authScreen">
   <div class="auth-card">
     <div class="auth-brand">Your<span>Bassin</span></div>
@@ -100,7 +143,6 @@ button{cursor:pointer;border:0}
   </div>
 </div>
 
-<!-- YOURBASSIN APP -->
 <div class="app" id="appRoot">
 <aside class="side">
   <div class="brand">Your<span>Bassin</span></div>
@@ -118,24 +160,32 @@ button{cursor:pointer;border:0}
 </aside>
 
 <main class="main">
+
 <section id="dashboard" class="section show">
   <div class="top">
     <div><div class="eyebrow">ANGLER DASHBOARD</div><h1>Welcome to YourBassin.</h1><div class="muted">Your fishing life, all in one place.</div></div>
     <div class="avatar" id="initials">YB</div>
   </div>
   <div class="cards">
-    <div class="card"><div class="statlabel">Trips logged</div><div class="stat">0</div><div class="muted">Start building your history</div></div>
-    <div class="card"><div class="statlabel">Bass caught</div><div class="stat">0</div><div class="muted">Every catch tells a story</div></div>
-    <div class="card"><div class="statlabel">Personal best</div><div class="stat">—</div><div class="muted">Your next big one</div></div>
-    <div class="card"><div class="statlabel">Tournaments</div><div class="stat">0</div><div class="muted">Keep your season organized</div></div>
+    <div class="card"><div class="statlabel">Trips logged</div><div class="stat" id="dashTrips">0</div><div class="muted">Your time on the water</div></div>
+    <div class="card"><div class="statlabel">Bass caught</div><div class="stat" id="dashCatches">0</div><div class="muted">Every catch tells a story</div></div>
+    <div class="card"><div class="statlabel">Personal best</div><div class="stat" id="dashBest">—</div><div class="muted">Your biggest recorded bass</div></div>
+    <div class="card"><div class="statlabel">Total weight</div><div class="stat" id="dashWeight">0 lb</div><div class="muted">Combined catch weight</div></div>
   </div>
   <div class="layout">
-    <div class="card"><div class="row"><h2>Your home waters</h2><span class="pill">LAKE EXPLORER</span></div><div class="lake"><span class="eyebrow">FISHING STARTS HERE</span><strong>Find your next pattern.</strong><span class="muted">Save lakes, mark spots, and plan your next trip.</span></div></div>
+    <div class="card">
+      <div class="row"><h2>Your home waters</h2><span class="pill">LAKE EXPLORER</span></div>
+      <div class="lake"><span class="eyebrow">FISHING STARTS HERE</span><strong>Find your next pattern.</strong><span class="muted">Save lakes, mark spots, and plan your next trip.</span></div>
+    </div>
     <div class="card"><h2>Quick actions</h2>
-      <div class="activity"><div><strong>Log a catch</strong><span class="muted">Save weight, bait, and conditions</span></div><button class="btn secondary" onclick="showPage('log')">Open</button></div>
-      <div class="activity"><div><strong>Explore lakes</strong><span class="muted">Build your lake list</span></div><button class="btn secondary" onclick="showPage('lakes')">Open</button></div>
+      <div class="activity"><div><strong>Log a catch</strong><span class="muted">Save weight, bait, and conditions</span></div><button class="btn secondary" onclick="openCatchForm()">Open</button></div>
+      <div class="activity"><div><strong>Log a trip</strong><span class="muted">Record your time on the water</span></div><button class="btn secondary" onclick="openTripForm()">Open</button></div>
       <div class="activity"><div><strong>Share your profile</strong><span class="muted">Show off your fishing portfolio</span></div><button class="btn secondary" onclick="showPage('profile')">Open</button></div>
     </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Recent activity</h2>
+    <div id="dashboardRecent" class="empty">Your recent trips and catches will appear here.</div>
   </div>
   <div class="notice" id="welcomeNotice">Your account is connected. Your personal profile is stored securely.</div>
 </section>
@@ -146,9 +196,9 @@ button{cursor:pointer;border:0}
     <div class="profile"><div class="avatar" id="profileInitials">YB</div><div><h2 id="profileName">Your Angler Profile</h2><div class="muted" id="profileLocation">Add your home waters</div><span class="pill" id="profileStatus">PRIVATE PROFILE</span></div></div>
     <p class="muted" id="profileBio">Add a short bio to tell other anglers about your fishing.</p>
     <div class="profile-grid">
-      <div class="card"><div class="stat">0</div><div class="statlabel">Bass caught</div></div>
-      <div class="card"><div class="stat">0</div><div class="statlabel">Trips logged</div></div>
-      <div class="card"><div class="stat">—</div><div class="statlabel">Personal best</div></div>
+      <div class="card"><div class="stat" id="profileCatches">0</div><div class="statlabel">Bass caught</div></div>
+      <div class="card"><div class="stat" id="profileTrips">0</div><div class="statlabel">Trips logged</div></div>
+      <div class="card"><div class="stat" id="profileBest">—</div><div class="statlabel">Personal best</div></div>
     </div>
     <div style="margin-top:18px" class="row"><div><strong>Share your profile</strong><div class="muted">Public profile sharing will be added in a later step.</div></div><button class="btn" id="shareBtn" onclick="shareProfile()" disabled>Share Profile ↗</button></div>
   </div>
@@ -174,13 +224,119 @@ button{cursor:pointer;border:0}
   </div>
 </section>
 
-<section id="lakes" class="section"><div class="top"><div><div class="eyebrow">LAKE INTELLIGENCE</div><h1>Lakes & Maps</h1><div class="muted">Build your personal list of fisheries.</div></div></div><div class="card empty">Your saved lakes and map tools will live here.<br><br><button class="btn" onclick="alert('Lake saving is coming in the next development step.')">＋ Add a lake</button></div></section>
+<section id="lakes" class="section">
+  <div class="top"><div><div class="eyebrow">LAKE INTELLIGENCE</div><h1>Lakes & Maps</h1><div class="muted">Your saved lakes can be selected when logging trips and catches.</div></div></div>
+  <div class="card">
+    <h2>Your saved lakes</h2>
+    <div id="lakeList" class="empty">Loading your lakes...</div>
+    <div class="divider"></div>
+    <h2 id="lakeFormTitle">Add a lake</h2>
+    <div class="form-grid">
+      <div><label class="field-label">Lake name</label><input class="field" id="lakeName" placeholder="e.g. Logan Martin Lake"></div>
+      <div><label class="field-label">State</label><input class="field" id="lakeState" placeholder="e.g. Alabama"></div>
+      <div><label class="field-label">Country</label><input class="field" id="lakeCountry" value="USA"></div>
+      <div><label class="field-label">Waterbody type</label><select class="field" id="lakeType"><option value="lake">Lake</option><option value="river">River</option><option value="pond">Pond</option><option value="reservoir">Reservoir</option><option value="other">Other</option></select></div>
+      <div class="full"><label class="field-label">Notes (optional)</label><textarea class="field" id="lakeNotes" placeholder="Anything you want to remember about this lake"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn" onclick="saveLake()">Save lake</button><button class="btn ghost" id="cancelLakeEdit" onclick="resetLakeForm()" style="display:none">Cancel edit</button></div>
+    <div id="lakeMessage" class="auth-message" role="status"></div>
+  </div>
+</section>
 
-<section id="log" class="section"><div class="top"><div><div class="eyebrow">FISHING JOURNAL</div><h1>Fishing Log</h1><div class="muted">Keep every trip, catch, and pattern organized.</div></div></div><div class="card empty">Your fishing history starts with your first log.<br><br><button class="btn" onclick="alert('Catch logging is coming in the next development step.')">＋ Log a catch</button></div></section>
+<section id="log" class="section">
+  <div class="top">
+    <div><div class="eyebrow">FISHING JOURNAL</div><h1>Fishing Log</h1><div class="muted">Every trip, every catch, every lesson.</div></div>
+    <span class="pill">YOUR PRIVATE LOG</span>
+  </div>
 
-<section id="tackle" class="section"><div class="top"><div><div class="eyebrow">GEAR MANAGEMENT</div><h1>Tackle Box</h1><div class="muted">Keep track of the gear you own.</div></div></div><div class="card empty">Your rods, reels, line, and lures will be organized here.<br><br><button class="btn" onclick="alert('Tackle inventory is coming in the next development step.')">＋ Add tackle</button></div></section>
+  <div class="cards">
+    <div class="card"><div class="statlabel">Trips logged</div><div class="stat" id="logTrips">0</div></div>
+    <div class="card"><div class="statlabel">Bass caught</div><div class="stat" id="logCatches">0</div></div>
+    <div class="card"><div class="statlabel">Personal best</div><div class="stat" id="logBest">—</div></div>
+    <div class="card"><div class="statlabel">Total weight</div><div class="stat" id="logWeight">0 lb</div></div>
+  </div>
 
-<section id="tournaments" class="section"><div class="top"><div><div class="eyebrow">TOURNAMENT HQ</div><h1>Tournaments</h1><div class="muted">Plan your season and track your results.</div></div></div><div class="card empty">Your tournament calendar and reminders will appear here.<br><br><button class="btn" onclick="alert('Tournament calendar is coming in the next development step.')">＋ Add tournament</button></div></section>
+  <div class="toolbar">
+    <button class="btn" onclick="openTripForm()">＋ Add fishing trip</button>
+    <button class="btn secondary" onclick="openCatchForm()">＋ Log a catch</button>
+  </div>
+
+  <div class="card" id="tripFormCard" style="display:none;margin-bottom:14px">
+    <h2 id="tripFormTitle">Add a fishing trip</h2>
+    <form id="tripForm">
+      <input type="hidden" id="tripEditId">
+      <div class="form-grid">
+        <div class="full"><label class="field-label">Trip title</label><input class="field" id="tripTitle" placeholder="e.g. Saturday morning on Logan Martin"></div>
+        <div><label class="field-label">Lake</label><select class="field" id="tripLake"><option value="">Choose a lake (optional)</option></select></div>
+        <div><label class="field-label">Trip type</label><select class="field" id="tripType"><option value="practice">Practice</option><option value="tournament">Tournament</option><option value="recreation">Recreation</option><option value="other">Other</option></select></div>
+        <div><label class="field-label">Start date and time</label><input class="field" id="tripStarted" type="datetime-local" required></div>
+        <div><label class="field-label">End date and time (optional)</label><input class="field" id="tripEnded" type="datetime-local"></div>
+        <div><label class="field-label">Success rating (1–5)</label><select class="field" id="tripRating"><option value="">Not rated</option><option value="1">1 — Tough day</option><option value="2">2 — Below average</option><option value="3">3 — Average</option><option value="4">4 — Good day</option><option value="5">5 — Great day</option></select></div>
+        <div><label class="field-label">Air temperature (°F)</label><input class="field" id="tripAir" type="number" step="0.1" placeholder="e.g. 72"></div>
+        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="tripWater" type="number" step="0.1" placeholder="e.g. 65"></div>
+        <div><label class="field-label">Wind speed (mph)</label><input class="field" id="tripWind" type="number" step="0.1" placeholder="e.g. 8"></div>
+        <div><label class="field-label">Wind direction</label><input class="field" id="tripWindDirection" placeholder="e.g. NW"></div>
+        <div><label class="field-label">Weather conditions</label><input class="field" id="tripWeather" placeholder="e.g. Partly cloudy"></div>
+        <div><label class="field-label">Sky conditions</label><input class="field" id="tripSky" placeholder="e.g. Overcast"></div>
+        <div><label class="field-label">Water clarity</label><select class="field" id="tripClarity"><option value="">Not recorded</option><option>Clear</option><option>Stained</option><option>Muddy</option><option>Very muddy</option></select></div>
+        <div><label class="field-label">Water level</label><input class="field" id="tripLevel" placeholder="e.g. Normal, high, falling"></div>
+        <div class="full"><label class="field-label">Trip notes</label><textarea class="field" id="tripNotes" placeholder="What happened? What worked? What didn't?"></textarea></div>
+        <div class="full"><label class="field-label">Trip summary (optional)</label><textarea class="field" id="tripSummary" placeholder="A quick summary of the day"></textarea></div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit" id="saveTripBtn">Save trip</button><button class="btn ghost" type="button" onclick="closeTripForm()">Cancel</button></div>
+      <div id="tripMessage" class="auth-message" role="status"></div>
+    </form>
+  </div>
+
+  <div class="card" id="catchFormCard" style="display:none;margin-bottom:14px">
+    <h2 id="catchFormTitle">Log a catch</h2>
+    <form id="catchForm">
+      <input type="hidden" id="catchEditId">
+      <div class="form-grid">
+        <div><label class="field-label">Species</label><select class="field" id="catchSpecies"><option value="Largemouth Bass">Largemouth Bass</option><option value="Spotted Bass">Spotted Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Other">Other</option></select></div>
+        <div><label class="field-label">Date and time caught</label><input class="field" id="catchDate" type="datetime-local" required></div>
+        <div><label class="field-label">Weight (lbs)</label><input class="field" id="catchWeight" type="number" min="0" step="0.01" placeholder="e.g. 3.25"></div>
+        <div><label class="field-label">Length (inches)</label><input class="field" id="catchLength" type="number" min="0" step="0.1" placeholder="e.g. 18.5"></div>
+        <div><label class="field-label">Fishing trip</label><select class="field" id="catchTrip"><option value="">Not linked to a trip</option></select></div>
+        <div><label class="field-label">Lake</label><select class="field" id="catchLake"><option value="">Choose a lake (optional)</option></select></div>
+        <div><label class="field-label">Bait / lure</label><input class="field" id="catchBait" placeholder="e.g. Green pumpkin worm"></div>
+        <div><label class="field-label">Bait color</label><input class="field" id="catchColor" placeholder="e.g. Green pumpkin"></div>
+        <div><label class="field-label">Presentation</label><input class="field" id="catchPresentation" placeholder="e.g. Texas rig, jerkbait"></div>
+        <div><label class="field-label">Depth (feet)</label><input class="field" id="catchDepth" type="number" min="0" step="0.1" placeholder="e.g. 8"></div>
+        <div><label class="field-label">Structure / cover</label><input class="field" id="catchStructure" placeholder="e.g. Grass, rock, brush"></div>
+        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="catchWater" type="number" step="0.1" placeholder="e.g. 68"></div>
+        <div><label class="field-label">Weather conditions</label><input class="field" id="catchWeather" placeholder="e.g. Cloudy, sunny"></div>
+        <div><label class="field-label">Wind conditions</label><input class="field" id="catchWind" placeholder="e.g. 5 mph NW"></div>
+        <div class="full"><label class="field-label">Photo URL (optional)</label><input class="field" id="catchPhoto" type="url" placeholder="https://..."></div>
+        <div class="full"><label class="field-label">Catch notes</label><textarea class="field" id="catchNotes" placeholder="Where were you fishing? What happened?"></textarea></div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit" id="saveCatchBtn">Save catch</button><button class="btn ghost" type="button" onclick="closeCatchForm()">Cancel</button></div>
+      <div id="catchMessage" class="auth-message" role="status"></div>
+    </form>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><h2 class="subheading">Your fishing trips</h2><span class="pill" id="tripCountPill">0 TRIPS</span></div>
+    <div id="tripList" class="loading">Loading your trips...</div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2 class="subheading">Your catches</h2><span class="pill" id="catchCountPill">0 CATCHES</span></div>
+    <div class="toolbar"><select class="field" id="catchFilter"><option value="all">All catches</option><option value="Largemouth Bass">Largemouth Bass</option><option value="Spotted Bass">Spotted Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Other">Other</option></select></div>
+    <div id="catchList" class="loading">Loading your catches...</div>
+  </div>
+</section>
+
+<section id="tackle" class="section">
+  <div class="top"><div><div class="eyebrow">GEAR MANAGEMENT</div><h1>Tackle Box</h1><div class="muted">Keep track of the gear you own.</div></div></div>
+  <div class="card empty">Your rods, reels, line, and lures will be organized here in a later update.</div>
+</section>
+
+<section id="tournaments" class="section">
+  <div class="top"><div><div class="eyebrow">TOURNAMENT HQ</div><h1>Tournaments</h1><div class="muted">Plan your season and track your results.</div></div></div>
+  <div class="card empty">Your tournament calendar and reminders will be added in a later update.</div>
+</section>
+
 </main>
 </div>
 
@@ -194,6 +350,44 @@ const $ = id => document.getElementById(id);
 let currentUser = null;
 let currentProfile = null;
 let authMode = 'login';
+let trips = [];
+let catches = [];
+let lakes = [];
+let editingLakeId = null;
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
+
+function localDateTimeValue(value = new Date()) {
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0,16);
+}
+
+function dateForDisplay(value) {
+  if (!value) return 'Date not recorded';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date not recorded';
+  return date.toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+}
+
+function numberOrNull(id) {
+  const value = $(id).value.trim();
+  return value === '' ? null : Number(value);
+}
+
+function showMessage(id, message, type = 'normal') {
+  const element = $(id);
+  element.textContent = message;
+  element.style.color = type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--green)' : 'var(--muted)';
+}
 
 function setAuthMode(mode) {
   authMode = mode;
@@ -215,8 +409,7 @@ $('authToggle').addEventListener('click', () => {
 $('authForm').addEventListener('submit', async event => {
   event.preventDefault();
   $('authSubmit').disabled = true;
-  $('authMessage').style.color = 'var(--muted)';
-  $('authMessage').textContent = 'Please wait...';
+  showMessage('authMessage','Please wait...');
 
   const email = $('authEmail').value.trim();
   const password = $('authPassword').value;
@@ -243,8 +436,7 @@ $('authForm').addEventListener('submit', async event => {
       await loadUser(data.user);
     }
   } catch (error) {
-    $('authMessage').style.color = 'var(--red)';
-    $('authMessage').textContent = error.message || 'Something went wrong. Please try again.';
+    showMessage('authMessage',error.message || 'Something went wrong. Please try again.','error');
   } finally {
     $('authSubmit').disabled = false;
   }
@@ -281,9 +473,9 @@ async function loadUser(user) {
     $('authScreen').style.display = 'none';
     $('appRoot').classList.add('visible');
     fillProfile(profile);
+    await loadFishingData();
   } catch (error) {
-    $('authMessage').style.color = 'var(--red)';
-    $('authMessage').textContent = 'Your account is signed in, but we could not load your profile: ' + error.message;
+    showMessage('authMessage','Your account is signed in, but we could not load your profile: ' + error.message,'error');
     $('authScreen').style.display = 'grid';
     $('appRoot').classList.remove('visible');
   }
@@ -325,55 +517,42 @@ async function saveProfile() {
     updated_at: new Date().toISOString()
   };
 
-  $('profileMessage').style.color = 'var(--muted)';
-  $('profileMessage').textContent = 'Saving profile...';
+  showMessage('profileMessage','Saving profile...');
 
-  const { data, error } = await db
-    .from('profiles')
-    .update(updates)
-    .eq('id', currentUser.id)
-    .select()
-    .single();
+  const { data, error } = await db.from('profiles')
+    .update(updates).eq('id', currentUser.id).select().single();
 
   if (error) {
-    $('profileMessage').style.color = 'var(--red)';
-    $('profileMessage').textContent = 'Could not save: ' + error.message;
+    showMessage('profileMessage','Could not save: ' + error.message,'error');
     return;
   }
 
   currentProfile = data;
   fillProfile(data);
-  $('profileMessage').style.color = 'var(--green)';
-  $('profileMessage').textContent = 'Your profile was saved to your account!';
+  showMessage('profileMessage','Your profile was saved to your account!','success');
 }
 
 async function savePrivacy() {
   if (!currentUser) return;
 
   const visibility = document.querySelector('input[name="privacy"]:checked').value;
-  $('privacyMessage').style.color = 'var(--muted)';
-  $('privacyMessage').textContent = 'Saving privacy setting...';
+  showMessage('privacyMessage','Saving privacy setting...');
 
-  const { data, error } = await db
-    .from('profiles')
+  const { data, error } = await db.from('profiles')
     .update({
       profile_visibility: visibility,
       updated_at: new Date().toISOString()
     })
-    .eq('id', currentUser.id)
-    .select()
-    .single();
+    .eq('id', currentUser.id).select().single();
 
   if (error) {
-    $('privacyMessage').style.color = 'var(--red)';
-    $('privacyMessage').textContent = 'Could not save: ' + error.message;
+    showMessage('privacyMessage','Could not save: ' + error.message,'error');
     return;
   }
 
   currentProfile = data;
   fillProfile(data);
-  $('privacyMessage').style.color = 'var(--green)';
-  $('privacyMessage').textContent = 'Your privacy preference was saved!';
+  showMessage('privacyMessage','Your privacy preference was saved!','success');
 }
 
 async function signOut() {
@@ -384,6 +563,9 @@ async function signOut() {
   }
   currentUser = null;
   currentProfile = null;
+  trips = [];
+  catches = [];
+  lakes = [];
   $('appRoot').classList.remove('visible');
   $('authScreen').style.display = 'grid';
   $('authForm').reset();
@@ -407,12 +589,568 @@ document.querySelectorAll('.nav button').forEach(button => {
   button.addEventListener('click', () => showPage(button.dataset.page));
 });
 
+/* LOAD THE USER'S PRIVATE FISHING DATA */
+
+async function loadFishingData() {
+  if (!currentUser) return;
+
+  $('tripList').textContent = 'Loading your trips...';
+  $('catchList').textContent = 'Loading your catches...';
+  $('lakeList').textContent = 'Loading your lakes...';
+
+  try {
+    const [tripResult, catchResult, lakeResult] = await Promise.all([
+      db.from('fishing_trips').select('*').eq('user_id',currentUser.id).order('started_at',{ascending:false}),
+      db.from('catches').select('*').eq('user_id',currentUser.id).order('caught_at',{ascending:false}),
+      db.from('lakes').select('*').eq('user_id',currentUser.id).order('name',{ascending:true})
+    ]);
+
+    if (tripResult.error) throw new Error('Trips: ' + tripResult.error.message);
+    if (catchResult.error) throw new Error('Catches: ' + catchResult.error.message);
+    if (lakeResult.error) throw new Error('Lakes: ' + lakeResult.error.message);
+
+    trips = tripResult.data || [];
+    catches = catchResult.data || [];
+    lakes = lakeResult.data || [];
+
+    renderFishingData();
+  } catch (error) {
+    $('welcomeNotice').classList.add('error');
+    $('welcomeNotice').textContent = 'We could not load your fishing records: ' + error.message;
+    $('tripList').textContent = 'Could not load trips.';
+    $('catchList').textContent = 'Could not load catches.';
+    $('lakeList').textContent = 'Could not load lakes.';
+  }
+}
+
+function getLakeName(lakeId) {
+  if (!lakeId) return '';
+  const lake = lakes.find(item => item.id === lakeId);
+  return lake ? lake.name : '';
+}
+
+function renderFishingData() {
+  renderTrips();
+  renderCatches();
+  renderLakes();
+  updateStats();
+  updateFormOptions();
+  renderDashboardRecent();
+}
+
+function updateStats() {
+  const totalTrips = trips.length;
+  const totalCatches = catches.length;
+  const weighted = catches.filter(item => Number(item.weight_lbs) > 0);
+  const totalWeight = weighted.reduce((sum,item) => sum + Number(item.weight_lbs),0);
+  const biggest = weighted.reduce((best,item) => Math.max(best,Number(item.weight_lbs)),0);
+
+  const bestText = biggest > 0 ? biggest.toFixed(2) + ' lb' : '—';
+  const weightText = totalWeight.toFixed(2) + ' lb';
+
+  $('dashTrips').textContent = totalTrips;
+  $('dashCatches').textContent = totalCatches;
+  $('dashBest').textContent = bestText;
+  $('dashWeight').textContent = weightText;
+
+  $('logTrips').textContent = totalTrips;
+  $('logCatches').textContent = totalCatches;
+  $('logBest').textContent = bestText;
+  $('logWeight').textContent = weightText;
+
+  $('profileTrips').textContent = totalTrips;
+  $('profileCatches').textContent = totalCatches;
+  $('profileBest').textContent = bestText;
+}
+
+function updateFormOptions() {
+  const lakeOptions = lakes.map(lake =>
+    `<option value="${escapeHTML(lake.id)}">${escapeHTML(lake.name)}</option>`
+  ).join('');
+
+  $('tripLake').innerHTML = '<option value="">Choose a lake (optional)</option>' + lakeOptions;
+  $('catchLake').innerHTML = '<option value="">Choose a lake (optional)</option>' + lakeOptions;
+
+  const tripOptions = trips.map(trip => {
+    const label = trip.title || getLakeName(trip.lake_id) || 'Fishing trip';
+    return `<option value="${escapeHTML(trip.id)}">${escapeHTML(label)} — ${escapeHTML(new Date(trip.started_at).toLocaleDateString())}</option>`;
+  }).join('');
+
+  $('catchTrip').innerHTML = '<option value="">Not linked to a trip</option>' + tripOptions;
+}
+
+function renderTrips() {
+  $('tripCountPill').textContent = trips.length + (trips.length === 1 ? ' TRIP' : ' TRIPS');
+
+  if (!trips.length) {
+    $('tripList').innerHTML = '<div class="empty">No trips yet. Add your first fishing trip above!</div>';
+    return;
+  }
+
+  $('tripList').innerHTML = trips.map(trip => {
+    const linkedCatches = catches.filter(item => item.trip_id === trip.id);
+    const totalWeight = linkedCatches.reduce((sum,item) => sum + Number(item.weight_lbs || 0),0);
+    const lakeName = getLakeName(trip.lake_id);
+    const details = [
+      lakeName,
+      trip.trip_type,
+      linkedCatches.length + (linkedCatches.length === 1 ? ' catch' : ' catches'),
+      totalWeight > 0 ? totalWeight.toFixed(2) + ' lb' : ''
+    ].filter(Boolean);
+
+    return `
+      <div class="record">
+        <div class="record-title">${escapeHTML(trip.title || lakeName || 'Fishing trip')}</div>
+        <div class="record-meta">${escapeHTML(dateForDisplay(trip.started_at))}</div>
+        <div class="record-details">${details.map(value => `<span>${escapeHTML(value)}</span>`).join('')}</div>
+        ${trip.notes ? `<p class="muted">${escapeHTML(trip.notes)}</p>` : ''}
+        <div class="record-actions">
+          <button class="btn secondary" onclick="editTrip('${trip.id}')">Edit trip</button>
+          <button class="btn ghost" onclick="openCatchForm('${trip.id}')">＋ Add catch</button>
+          <button class="btn danger" onclick="deleteTrip('${trip.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderCatches() {
+  $('catchCountPill').textContent = catches.length + (catches.length === 1 ? ' CATCH' : ' CATCHES');
+
+  const filter = $('catchFilter').value;
+  const filtered = filter === 'all' ? catches : catches.filter(item => item.species === filter);
+
+  if (!filtered.length) {
+    $('catchList').innerHTML = '<div class="empty">No catches here yet. Log your first catch above!</div>';
+    return;
+  }
+
+  $('catchList').innerHTML = filtered.map(item => {
+    const lakeName = getLakeName(item.lake_id);
+    const trip = trips.find(trip => trip.id === item.trip_id);
+    const details = [
+      item.weight_lbs ? Number(item.weight_lbs).toFixed(2) + ' lb' : '',
+      item.length_inches ? Number(item.length_inches) + ' in' : '',
+      item.bait_name,
+      item.bait_color,
+      item.depth_feet !== null && item.depth_feet !== '' ? item.depth_feet + ' ft deep' : '',
+      lakeName
+    ].filter(Boolean);
+
+    return `
+      <div class="record">
+        <div class="record-title">${escapeHTML(item.species || 'Bass')}</div>
+        <div class="record-meta">${escapeHTML(dateForDisplay(item.caught_at))}${trip ? ' · ' + escapeHTML(trip.title || 'Fishing trip') : ''}</div>
+        <div class="record-details">${details.map(value => `<span>${escapeHTML(value)}</span>`).join('')}</div>
+        ${item.structure ? `<p class="muted small">Structure: ${escapeHTML(item.structure)}</p>` : ''}
+        ${item.notes ? `<p class="muted">${escapeHTML(item.notes)}</p>` : ''}
+        ${item.photo_url ? `<p><a href="${escapeHTML(item.photo_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--green)">View catch photo ↗</a></p>` : ''}
+        <div class="record-actions">
+          <button class="btn secondary" onclick="editCatch('${item.id}')">Edit catch</button>
+          <button class="btn danger" onclick="deleteCatch('${item.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderLakes() {
+  if (!lakes.length) {
+    $('lakeList').innerHTML = '<div class="empty">You have not saved any lakes yet. Add one below to use it in your fishing logs.</div>';
+    return;
+  }
+
+  $('lakeList').innerHTML = lakes.map(lake => `
+    <div class="record">
+      <div class="record-title">${escapeHTML(lake.name)}</div>
+      <div class="record-meta">${escapeHTML([lake.state,lake.country].filter(Boolean).join(', '))} · ${escapeHTML(lake.waterbody_type || 'Lake')}</div>
+      ${lake.notes ? `<p class="muted">${escapeHTML(lake.notes)}</p>` : ''}
+      <div class="record-actions">
+        <button class="btn secondary" onclick="editLake('${lake.id}')">Edit</button>
+        <button class="btn danger" onclick="deleteLake('${lake.id}')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderDashboardRecent() {
+  const recentCatches = catches.slice(0,3);
+  const recentTrips = trips.slice(0,3);
+
+  if (!recentCatches.length && !recentTrips.length) {
+    $('dashboardRecent').innerHTML = 'No activity yet. Add a trip or log your first catch to get started.';
+    return;
+  }
+
+  const items = [
+    ...recentTrips.map(item => ({kind:'Trip',title:item.title || getLakeName(item.lake_id) || 'Fishing trip',date:item.started_at})),
+    ...recentCatches.map(item => ({kind:'Catch',title:(item.species || 'Bass') + (item.weight_lbs ? ' · ' + Number(item.weight_lbs).toFixed(2) + ' lb' : ''),date:item.caught_at}))
+  ].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,5);
+
+  $('dashboardRecent').innerHTML = items.map(item => `
+    <div class="activity">
+      <div><strong>${escapeHTML(item.kind)}: ${escapeHTML(item.title)}</strong><span class="muted">${escapeHTML(dateForDisplay(item.date))}</span></div>
+      <span class="pill">${escapeHTML(item.kind.toUpperCase())}</span>
+    </div>`).join('');
+}
+
+/* TRIP FORM */
+
+function openTripForm() {
+  $('tripForm').reset();
+  $('tripEditId').value = '';
+  $('tripFormTitle').textContent = 'Add a fishing trip';
+  $('saveTripBtn').textContent = 'Save trip';
+  $('tripStarted').value = localDateTimeValue();
+  $('tripFormCard').style.display = 'block';
+  $('catchFormCard').style.display = 'none';
+  updateFormOptions();
+  $('tripFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeTripForm() {
+  $('tripFormCard').style.display = 'none';
+}
+
+function editTrip(id) {
+  const trip = trips.find(item => item.id === id);
+  if (!trip) return;
+
+  openTripForm();
+  $('tripEditId').value = trip.id;
+  $('tripFormTitle').textContent = 'Edit fishing trip';
+  $('saveTripBtn').textContent = 'Save changes';
+  $('tripTitle').value = trip.title || '';
+  $('tripLake').value = trip.lake_id || '';
+  $('tripType').value = trip.trip_type || 'practice';
+  $('tripStarted').value = localDateTimeValue(trip.started_at);
+  $('tripEnded').value = trip.ended_at ? localDateTimeValue(trip.ended_at) : '';
+  $('tripRating').value = trip.success_rating ?? '';
+  $('tripAir').value = trip.air_temperature ?? '';
+  $('tripWater').value = trip.water_temperature ?? '';
+  $('tripWind').value = trip.wind_speed ?? '';
+  $('tripWindDirection').value = trip.wind_direction || '';
+  $('tripWeather').value = trip.weather_conditions || '';
+  $('tripSky').value = trip.sky_conditions || '';
+  $('tripClarity').value = trip.water_clarity || '';
+  $('tripLevel').value = trip.water_level || '';
+  $('tripNotes').value = trip.notes || '';
+  $('tripSummary').value = trip.trip_summary || '';
+}
+
+$('tripForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const started = $('tripStarted').value;
+  const ended = $('tripEnded').value;
+
+  if (ended && new Date(ended) < new Date(started)) {
+    showMessage('tripMessage','The trip end time cannot be before the start time.','error');
+    return;
+  }
+
+  const duration = ended ? Math.max(0,Math.round((new Date(ended)-new Date(started))/60000)) : null;
+
+  const payload = {
+    user_id:currentUser.id,
+    title:$('tripTitle').value.trim() || null,
+    lake_id:$('tripLake').value || null,
+    trip_type:$('tripType').value,
+    started_at:new Date(started).toISOString(),
+    ended_at:ended ? new Date(ended).toISOString() : null,
+    duration_minutes:duration,
+    success_rating:numberOrNull('tripRating'),
+    air_temperature:numberOrNull('tripAir'),
+    water_temperature:numberOrNull('tripWater'),
+    wind_speed:numberOrNull('tripWind'),
+    wind_direction:$('tripWindDirection').value.trim() || null,
+    weather_conditions:$('tripWeather').value.trim() || null,
+    sky_conditions:$('tripSky').value.trim() || null,
+    water_clarity:$('tripClarity').value || null,
+    water_level:$('tripLevel').value.trim() || null,
+    notes:$('tripNotes').value.trim() || null,
+    trip_summary:$('tripSummary').value.trim() || null
+  };
+
+  const id = $('tripEditId').value;
+  $('saveTripBtn').disabled = true;
+  showMessage('tripMessage','Saving your trip...');
+
+  try {
+    let result;
+    if (id) {
+      result = await db.from('fishing_trips').update(payload)
+        .eq('id',id).eq('user_id',currentUser.id).select().single();
+    } else {
+      result = await db.from('fishing_trips').insert(payload).select().single();
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage('tripMessage','Trip saved!','success');
+    await loadFishingData();
+    closeTripForm();
+  } catch (error) {
+    showMessage('tripMessage','Could not save trip: ' + error.message,'error');
+  } finally {
+    $('saveTripBtn').disabled = false;
+  }
+});
+
+async function deleteTrip(id) {
+  const trip = trips.find(item => item.id === id);
+  if (!trip) return;
+
+  const linkedCount = catches.filter(item => item.trip_id === id).length;
+  const warning = linkedCount
+    ? `This trip has ${linkedCount} linked catch(es). Depending on the database relationship, deleting the trip may also remove those linked catches. Continue?`
+    : 'Delete this fishing trip?';
+
+  if (!confirm(warning)) return;
+
+  const { error } = await db.from('fishing_trips')
+    .delete().eq('id',id).eq('user_id',currentUser.id);
+
+  if (error) {
+    alert('Could not delete trip: ' + error.message);
+    return;
+  }
+
+  await loadFishingData();
+}
+
+/* CATCH FORM */
+
+function openCatchForm(tripId = '') {
+  $('catchForm').reset();
+  $('catchEditId').value = '';
+  $('catchFormTitle').textContent = 'Log a catch';
+  $('saveCatchBtn').textContent = 'Save catch';
+  $('catchDate').value = localDateTimeValue();
+  $('catchFormCard').style.display = 'block';
+  $('tripFormCard').style.display = 'none';
+  updateFormOptions();
+  if (tripId) {
+    const trip = trips.find(item => item.id === tripId);
+    if (trip) {
+      $('catchTrip').value = tripId;
+      $('catchLake').value = trip.lake_id || '';
+      if (trip.water_temperature !== null) $('catchWater').value = trip.water_temperature;
+      if (trip.weather_conditions) $('catchWeather').value = trip.weather_conditions;
+    }
+  }
+  $('catchFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeCatchForm() {
+  $('catchFormCard').style.display = 'none';
+}
+
+function editCatch(id) {
+  const item = catches.find(catchItem => catchItem.id === id);
+  if (!item) return;
+
+  openCatchForm();
+  $('catchEditId').value = item.id;
+  $('catchFormTitle').textContent = 'Edit catch';
+  $('saveCatchBtn').textContent = 'Save changes';
+  $('catchSpecies').value = item.species || 'Largemouth Bass';
+  $('catchDate').value = localDateTimeValue(item.caught_at);
+  $('catchWeight').value = item.weight_lbs ?? '';
+  $('catchLength').value = item.length_inches ?? '';
+  $('catchTrip').value = item.trip_id || '';
+  $('catchLake').value = item.lake_id || '';
+  $('catchBait').value = item.bait_name || '';
+  $('catchColor').value = item.bait_color || '';
+  $('catchPresentation').value = item.presentation || '';
+  $('catchDepth').value = item.depth_feet ?? '';
+  $('catchStructure').value = item.structure || '';
+  $('catchWater').value = item.water_temperature_f ?? '';
+  $('catchWeather').value = item.weather_conditions || '';
+  $('catchWind').value = item.wind_conditions || '';
+  $('catchPhoto').value = item.photo_url || '';
+  $('catchNotes').value = item.notes || '';
+}
+
+$('catchTrip').addEventListener('change', () => {
+  const trip = trips.find(item => item.id === $('catchTrip').value);
+  if (!trip) return;
+  if (trip.lake_id) $('catchLake').value = trip.lake_id;
+  if (trip.water_temperature !== null) $('catchWater').value = trip.water_temperature;
+  if (trip.weather_conditions) $('catchWeather').value = trip.weather_conditions;
+  if (trip.wind_speed !== null) {
+    $('catchWind').value = trip.wind_speed + ' mph' + (trip.wind_direction ? ' ' + trip.wind_direction : '');
+  }
+});
+
+$('catchForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const weight = numberOrNull('catchWeight');
+  const length = numberOrNull('catchLength');
+  const depth = numberOrNull('catchDepth');
+
+  if (weight !== null && weight < 0 || length !== null && length < 0 || depth !== null && depth < 0) {
+    showMessage('catchMessage','Weight, length, and depth cannot be negative.','error');
+    return;
+  }
+
+  const payload = {
+    user_id:currentUser.id,
+    species:$('catchSpecies').value,
+    caught_at:new Date($('catchDate').value).toISOString(),
+    weight_lbs:weight,
+    length_inches:length,
+    trip_id:$('catchTrip').value || null,
+    lake_id:$('catchLake').value || null,
+    bait_name:$('catchBait').value.trim() || null,
+    bait_color:$('catchColor').value.trim() || null,
+    presentation:$('catchPresentation').value.trim() || null,
+    depth_feet:depth,
+    structure:$('catchStructure').value.trim() || null,
+    water_temperature_f:numberOrNull('catchWater'),
+    weather_conditions:$('catchWeather').value.trim() || null,
+    wind_conditions:$('catchWind').value.trim() || null,
+    photo_url:$('catchPhoto').value.trim() || null,
+    notes:$('catchNotes').value.trim() || null
+  };
+
+  const id = $('catchEditId').value;
+  $('saveCatchBtn').disabled = true;
+  showMessage('catchMessage','Saving your catch...');
+
+  try {
+    let result;
+    if (id) {
+      result = await db.from('catches').update(payload)
+        .eq('id',id).eq('user_id',currentUser.id).select().single();
+    } else {
+      result = await db.from('catches').insert(payload).select().single();
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage('catchMessage','Catch saved!','success');
+    await loadFishingData();
+    closeCatchForm();
+  } catch (error) {
+    showMessage('catchMessage','Could not save catch: ' + error.message,'error');
+  } finally {
+    $('saveCatchBtn').disabled = false;
+  }
+});
+
+async function deleteCatch(id) {
+  if (!confirm('Delete this catch from your fishing log?')) return;
+
+  const { error } = await db.from('catches')
+    .delete().eq('id',id).eq('user_id',currentUser.id);
+
+  if (error) {
+    alert('Could not delete catch: ' + error.message);
+    return;
+  }
+
+  await loadFishingData();
+}
+
+/* LAKE MANAGEMENT */
+
+function resetLakeForm() {
+  editingLakeId = null;
+  $('lakeName').value = '';
+  $('lakeState').value = '';
+  $('lakeCountry').value = 'USA';
+  $('lakeType').value = 'lake';
+  $('lakeNotes').value = '';
+  $('lakeFormTitle').textContent = 'Add a lake';
+  $('cancelLakeEdit').style.display = 'none';
+  showMessage('lakeMessage','');
+}
+
+function editLake(id) {
+  const lake = lakes.find(item => item.id === id);
+  if (!lake) return;
+
+  editingLakeId = id;
+  $('lakeName').value = lake.name || '';
+  $('lakeState').value = lake.state || '';
+  $('lakeCountry').value = lake.country || 'USA';
+  $('lakeType').value = lake.waterbody_type || 'lake';
+  $('lakeNotes').value = lake.notes || '';
+  $('lakeFormTitle').textContent = 'Edit lake';
+  $('cancelLakeEdit').style.display = 'inline-block';
+  $('lakeFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function saveLake() {
+  if (!currentUser) return;
+
+  const name = $('lakeName').value.trim();
+  if (!name) {
+    showMessage('lakeMessage','Please enter a lake name.','error');
+    return;
+  }
+
+  const payload = {
+    user_id:currentUser.id,
+    name,
+    state:$('lakeState').value.trim() || null,
+    country:$('lakeCountry').value.trim() || null,
+    waterbody_type:$('lakeType').value,
+    notes:$('lakeNotes').value.trim() || null
+  };
+
+  showMessage('lakeMessage','Saving lake...');
+
+  let result;
+  if (editingLakeId) {
+    result = await db.from('lakes').update(payload)
+      .eq('id',editingLakeId).eq('user_id',currentUser.id).select().single();
+  } else {
+    result = await db.from('lakes').insert(payload).select().single();
+  }
+
+  if (result.error) {
+    showMessage('lakeMessage','Could not save lake: ' + result.error.message,'error');
+    return;
+  }
+
+  resetLakeForm();
+  showMessage('lakeMessage','Lake saved!','success');
+  await loadFishingData();
+}
+
+async function deleteLake(id) {
+  const linkedTrips = trips.filter(item => item.lake_id === id).length;
+  const linkedCatches = catches.filter(item => item.lake_id === id).length;
+
+  if (linkedTrips || linkedCatches) {
+    alert('This lake is currently connected to one or more fishing records. Remove or change those lake selections first so your history stays intact.');
+    return;
+  }
+
+  if (!confirm('Delete this lake from your saved lakes?')) return;
+
+  const { error } = await db.from('lakes')
+    .delete().eq('id',id).eq('user_id',currentUser.id);
+
+  if (error) {
+    alert('Could not delete lake: ' + error.message);
+    return;
+  }
+
+  await loadFishingData();
+}
+
+$('catchFilter').addEventListener('change',renderCatches);
+
+/* AUTH SESSION */
+
 async function startApp() {
   const { data, error } = await db.auth.getSession();
 
   if (error) {
-    $('authMessage').style.color = 'var(--red)';
-    $('authMessage').textContent = error.message;
+    showMessage('authMessage',error.message,'error');
     return;
   }
 
@@ -423,11 +1161,14 @@ async function startApp() {
   }
 
   db.auth.onAuthStateChange((event, session) => {
-    if (session && !currentUser) {
-      setTimeout(() => loadUser(session.user), 0);
+    if (session && (!currentUser || currentUser.id !== session.user.id)) {
+      setTimeout(() => loadUser(session.user),0);
     } else if (!session && currentUser) {
       currentUser = null;
       currentProfile = null;
+      trips = [];
+      catches = [];
+      lakes = [];
       $('appRoot').classList.remove('visible');
       $('authScreen').style.display = 'grid';
       setAuthMode('login');
