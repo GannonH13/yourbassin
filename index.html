@@ -94,6 +94,15 @@ select.field{color-scheme:dark}
 .divider{height:1px;background:var(--line);margin:18px 0}
 .loading{padding:20px;text-align:center;color:var(--muted)}
 .small{font-size:12px}
+.tackle-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.tackle-summary .card{padding:14px}
+.tackle-summary .stat{font-size:23px}
+.tackle-category{color:var(--lime);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.tackle-empty{padding:28px;text-align:center;color:var(--muted)}
+.tackle-field-group{display:none}
+.tackle-field-group.show{display:block}
+.tackle-active{display:inline-flex;align-items:center;gap:6px;background:#20382a;border:1px solid #34543e;color:var(--lime);border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}
+.tackle-inactive{background:#30231f;border-color:#65433a;color:#ffb5a9}
 @media(max-width:850px){
 .app{grid-template-columns:1fr}
 .side{position:sticky;top:0;z-index:3;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
@@ -115,6 +124,7 @@ select.field{color-scheme:dark}
 .form-grid{grid-template-columns:1fr}
 .form-grid .full{grid-column:auto}
 .toolbar .field{width:100%}
+.tackle-summary{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -248,19 +258,16 @@ select.field{color-scheme:dark}
     <div><div class="eyebrow">FISHING JOURNAL</div><h1>Fishing Log</h1><div class="muted">Every trip, every catch, every lesson.</div></div>
     <span class="pill">YOUR PRIVATE LOG</span>
   </div>
-
   <div class="cards">
     <div class="card"><div class="statlabel">Trips logged</div><div class="stat" id="logTrips">0</div></div>
     <div class="card"><div class="statlabel">Bass caught</div><div class="stat" id="logCatches">0</div></div>
     <div class="card"><div class="statlabel">Personal best</div><div class="stat" id="logBest">—</div></div>
     <div class="card"><div class="statlabel">Total weight</div><div class="stat" id="logWeight">0 lb</div></div>
   </div>
-
   <div class="toolbar">
     <button class="btn" onclick="openTripForm()">＋ Add fishing trip</button>
     <button class="btn secondary" onclick="openCatchForm()">＋ Log a catch</button>
   </div>
-
   <div class="card" id="tripFormCard" style="display:none;margin-bottom:14px">
     <h2 id="tripFormTitle">Add a fishing trip</h2>
     <form id="tripForm">
@@ -272,22 +279,21 @@ select.field{color-scheme:dark}
         <div><label class="field-label">Start date and time</label><input class="field" id="tripStarted" type="datetime-local" required></div>
         <div><label class="field-label">End date and time (optional)</label><input class="field" id="tripEnded" type="datetime-local"></div>
         <div><label class="field-label">Success rating (1–5)</label><select class="field" id="tripRating"><option value="">Not rated</option><option value="1">1 — Tough day</option><option value="2">2 — Below average</option><option value="3">3 — Average</option><option value="4">4 — Good day</option><option value="5">5 — Great day</option></select></div>
-        <div><label class="field-label">Air temperature (°F)</label><input class="field" id="tripAir" type="number" step="0.1" placeholder="e.g. 72"></div>
-        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="tripWater" type="number" step="0.1" placeholder="e.g. 65"></div>
-        <div><label class="field-label">Wind speed (mph)</label><input class="field" id="tripWind" type="number" step="0.1" placeholder="e.g. 8"></div>
+        <div><label class="field-label">Air temperature (°F)</label><input class="field" id="tripAir" type="number" step="0.1"></div>
+        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="tripWater" type="number" step="0.1"></div>
+        <div><label class="field-label">Wind speed (mph)</label><input class="field" id="tripWind" type="number" step="0.1"></div>
         <div><label class="field-label">Wind direction</label><input class="field" id="tripWindDirection" placeholder="e.g. NW"></div>
         <div><label class="field-label">Weather conditions</label><input class="field" id="tripWeather" placeholder="e.g. Partly cloudy"></div>
         <div><label class="field-label">Sky conditions</label><input class="field" id="tripSky" placeholder="e.g. Overcast"></div>
         <div><label class="field-label">Water clarity</label><select class="field" id="tripClarity"><option value="">Not recorded</option><option>Clear</option><option>Stained</option><option>Muddy</option><option>Very muddy</option></select></div>
         <div><label class="field-label">Water level</label><input class="field" id="tripLevel" placeholder="e.g. Normal, high, falling"></div>
-        <div class="full"><label class="field-label">Trip notes</label><textarea class="field" id="tripNotes" placeholder="What happened? What worked? What didn't?"></textarea></div>
-        <div class="full"><label class="field-label">Trip summary (optional)</label><textarea class="field" id="tripSummary" placeholder="A quick summary of the day"></textarea></div>
+        <div class="full"><label class="field-label">Trip notes</label><textarea class="field" id="tripNotes"></textarea></div>
+        <div class="full"><label class="field-label">Trip summary (optional)</label><textarea class="field" id="tripSummary"></textarea></div>
       </div>
       <div class="form-actions"><button class="btn" type="submit" id="saveTripBtn">Save trip</button><button class="btn ghost" type="button" onclick="closeTripForm()">Cancel</button></div>
       <div id="tripMessage" class="auth-message" role="status"></div>
     </form>
   </div>
-
   <div class="card" id="catchFormCard" style="display:none;margin-bottom:14px">
     <h2 id="catchFormTitle">Log a catch</h2>
     <form id="catchForm">
@@ -295,31 +301,29 @@ select.field{color-scheme:dark}
       <div class="form-grid">
         <div><label class="field-label">Species</label><select class="field" id="catchSpecies"><option value="Largemouth Bass">Largemouth Bass</option><option value="Spotted Bass">Spotted Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Other">Other</option></select></div>
         <div><label class="field-label">Date and time caught</label><input class="field" id="catchDate" type="datetime-local" required></div>
-        <div><label class="field-label">Weight (lbs)</label><input class="field" id="catchWeight" type="number" min="0" step="0.01" placeholder="e.g. 3.25"></div>
-        <div><label class="field-label">Length (inches)</label><input class="field" id="catchLength" type="number" min="0" step="0.1" placeholder="e.g. 18.5"></div>
+        <div><label class="field-label">Weight (lbs)</label><input class="field" id="catchWeight" type="number" min="0" step="0.01"></div>
+        <div><label class="field-label">Length (inches)</label><input class="field" id="catchLength" type="number" min="0" step="0.1"></div>
         <div><label class="field-label">Fishing trip</label><select class="field" id="catchTrip"><option value="">Not linked to a trip</option></select></div>
         <div><label class="field-label">Lake</label><select class="field" id="catchLake"><option value="">Choose a lake (optional)</option></select></div>
-        <div><label class="field-label">Bait / lure</label><input class="field" id="catchBait" placeholder="e.g. Green pumpkin worm"></div>
-        <div><label class="field-label">Bait color</label><input class="field" id="catchColor" placeholder="e.g. Green pumpkin"></div>
-        <div><label class="field-label">Presentation</label><input class="field" id="catchPresentation" placeholder="e.g. Texas rig, jerkbait"></div>
-        <div><label class="field-label">Depth (feet)</label><input class="field" id="catchDepth" type="number" min="0" step="0.1" placeholder="e.g. 8"></div>
-        <div><label class="field-label">Structure / cover</label><input class="field" id="catchStructure" placeholder="e.g. Grass, rock, brush"></div>
-        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="catchWater" type="number" step="0.1" placeholder="e.g. 68"></div>
-        <div><label class="field-label">Weather conditions</label><input class="field" id="catchWeather" placeholder="e.g. Cloudy, sunny"></div>
-        <div><label class="field-label">Wind conditions</label><input class="field" id="catchWind" placeholder="e.g. 5 mph NW"></div>
+        <div><label class="field-label">Bait / lure</label><input class="field" id="catchBait"></div>
+        <div><label class="field-label">Bait color</label><input class="field" id="catchColor"></div>
+        <div><label class="field-label">Presentation</label><input class="field" id="catchPresentation"></div>
+        <div><label class="field-label">Depth (feet)</label><input class="field" id="catchDepth" type="number" min="0" step="0.1"></div>
+        <div><label class="field-label">Structure / cover</label><input class="field" id="catchStructure"></div>
+        <div><label class="field-label">Water temperature (°F)</label><input class="field" id="catchWater" type="number" step="0.1"></div>
+        <div><label class="field-label">Weather conditions</label><input class="field" id="catchWeather"></div>
+        <div><label class="field-label">Wind conditions</label><input class="field" id="catchWind"></div>
         <div class="full"><label class="field-label">Photo URL (optional)</label><input class="field" id="catchPhoto" type="url" placeholder="https://..."></div>
-        <div class="full"><label class="field-label">Catch notes</label><textarea class="field" id="catchNotes" placeholder="Where were you fishing? What happened?"></textarea></div>
+        <div class="full"><label class="field-label">Catch notes</label><textarea class="field" id="catchNotes"></textarea></div>
       </div>
       <div class="form-actions"><button class="btn" type="submit" id="saveCatchBtn">Save catch</button><button class="btn ghost" type="button" onclick="closeCatchForm()">Cancel</button></div>
       <div id="catchMessage" class="auth-message" role="status"></div>
     </form>
   </div>
-
   <div class="card" style="margin-bottom:14px">
     <div class="row"><h2 class="subheading">Your fishing trips</h2><span class="pill" id="tripCountPill">0 TRIPS</span></div>
     <div id="tripList" class="loading">Loading your trips...</div>
   </div>
-
   <div class="card">
     <div class="row"><h2 class="subheading">Your catches</h2><span class="pill" id="catchCountPill">0 CATCHES</span></div>
     <div class="toolbar"><select class="field" id="catchFilter"><option value="all">All catches</option><option value="Largemouth Bass">Largemouth Bass</option><option value="Spotted Bass">Spotted Bass</option><option value="Smallmouth Bass">Smallmouth Bass</option><option value="Other">Other</option></select></div>
@@ -328,8 +332,120 @@ select.field{color-scheme:dark}
 </section>
 
 <section id="tackle" class="section">
-  <div class="top"><div><div class="eyebrow">GEAR MANAGEMENT</div><h1>Tackle Box</h1><div class="muted">Keep track of the gear you own.</div></div></div>
-  <div class="card empty">Your rods, reels, line, and lures will be organized here in a later update.</div>
+  <div class="top">
+    <div><div class="eyebrow">GEAR MANAGEMENT</div><h1>Tackle Box</h1><div class="muted">Build your personal inventory, one piece of gear at a time.</div></div>
+    <button class="btn" onclick="openTackleForm()">＋ Add gear</button>
+  </div>
+
+  <div class="tackle-summary">
+    <div class="card"><div class="statlabel">Total items</div><div class="stat" id="tackleTotal">0</div></div>
+    <div class="card"><div class="statlabel">Lures & baits</div><div class="stat" id="tackleLures">0</div></div>
+    <div class="card"><div class="statlabel">Rods & reels</div><div class="stat" id="tackleRodsReels">0</div></div>
+    <div class="card"><div class="statlabel">Fishing line</div><div class="stat" id="tackleLine">0</div></div>
+  </div>
+
+  <div class="card" id="tackleFormCard" style="display:none;margin-bottom:14px">
+    <h2 id="tackleFormTitle">Add gear to your tackle box</h2>
+    <form id="tackleForm">
+      <input type="hidden" id="tackleEditId">
+      <div class="form-grid">
+        <div class="full">
+          <label class="field-label">Gear name *</label>
+          <input class="field" id="tackleName" required placeholder="e.g. Strike King 6XD">
+        </div>
+        <div>
+          <label class="field-label">Category *</label>
+          <select class="field" id="tackleCategory" required>
+            <option value="Lures & Baits">Lures & Baits</option>
+            <option value="Rods">Rods</option>
+            <option value="Reels">Reels</option>
+            <option value="Fishing Line">Fishing Line</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Brand</label>
+          <input class="field" id="tackleBrand" placeholder="e.g. Strike King">
+        </div>
+        <div>
+          <label class="field-label">Model</label>
+          <input class="field" id="tackleModel" placeholder="Model name or number">
+        </div>
+        <div>
+          <label class="field-label">Quantity</label>
+          <input class="field" id="tackleQuantity" type="number" min="0" step="1" value="1">
+        </div>
+        <div class="tackle-field-group full" id="lureFields">
+          <div class="divider"></div>
+          <h3 class="subheading">Lure details</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">Lure type</label>
+              <select class="field" id="tackleSubcategory">
+                <option value="">Choose type</option>
+                <option>Crankbaits</option><option>Jerkbaits</option>
+                <option>Spinnerbaits</option><option>Chatterbaits</option>
+                <option>Jigs</option><option>Soft Plastics</option>
+                <option>Topwater</option><option>Swimbaits</option>
+                <option>Buzzbaits</option><option>Spoons</option>
+                <option>Underspins</option><option>Other</option>
+              </select>
+            </div>
+            <div><label class="field-label">Color</label><input class="field" id="tackleColor" placeholder="e.g. Ghost Minnow"></div>
+            <div><label class="field-label">Weight</label><input class="field" id="tackleWeight" placeholder="e.g. 1/2 oz"></div>
+            <div><label class="field-label">Size</label><input class="field" id="tackleSize" placeholder="e.g. 3.8 inches"></div>
+          </div>
+        </div>
+        <div class="tackle-field-group full" id="rodFields">
+          <div class="divider"></div><h3 class="subheading">Rod specifications</h3>
+          <div class="form-grid">
+            <div><label class="field-label">Rod length</label><input class="field" id="tackleRodLength" placeholder="e.g. 7'2&quot;"></div>
+            <div><label class="field-label">Power</label><select class="field" id="tackleRodPower"><option value="">Choose power</option><option>Ultra Light</option><option>Light</option><option>Medium Light</option><option>Medium</option><option>Medium Heavy</option><option>Heavy</option><option>Extra Heavy</option></select></div>
+            <div><label class="field-label">Action</label><select class="field" id="tackleRodAction"><option value="">Choose action</option><option>Slow</option><option>Moderate</option><option>Moderate Fast</option><option>Fast</option><option>Extra Fast</option></select></div>
+          </div>
+        </div>
+        <div class="tackle-field-group full" id="reelFields">
+          <div class="divider"></div><h3 class="subheading">Reel specifications</h3>
+          <label class="field-label">Gear ratio</label><input class="field" id="tackleGearRatio" placeholder="e.g. 7.3:1">
+        </div>
+        <div class="tackle-field-group full" id="lineFields">
+          <div class="divider"></div><h3 class="subheading">Line specifications</h3>
+          <div class="form-grid">
+            <div><label class="field-label">Line type</label><select class="field" id="tackleLineType"><option value="">Choose line type</option><option>Fluorocarbon</option><option>Monofilament</option><option>Braid</option><option>Copolymer</option><option>Other</option></select></div>
+            <div><label class="field-label">Pound test / strength</label><input class="field" id="tackleLineStrength" placeholder="e.g. 15 lb"></div>
+          </div>
+        </div>
+        <div class="full">
+          <label class="field-label">Notes</label>
+          <textarea class="field" id="tackleNotes" placeholder="Anything you want to remember about this gear..."></textarea>
+        </div>
+        <div class="full">
+          <label class="privacy-row"><input type="checkbox" id="tackleActive" checked><span><strong>Currently in use</strong><small>Mark this gear as part of your active setup.</small></span></label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" id="saveTackleBtn">Save gear</button>
+        <button class="btn ghost" type="button" onclick="closeTackleForm()">Cancel</button>
+      </div>
+      <div id="tackleMessage" class="auth-message" role="status"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2 class="subheading">Your gear inventory</h2><span class="pill" id="tackleCountPill">0 ITEMS</span></div>
+    <div class="toolbar">
+      <input class="field" id="tackleSearch" type="search" placeholder="Search your gear...">
+      <select class="field" id="tackleFilter">
+        <option value="all">All categories</option>
+        <option value="Lures & Baits">Lures & Baits</option>
+        <option value="Rods">Rods</option>
+        <option value="Reels">Reels</option>
+        <option value="Fishing Line">Fishing Line</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div id="tackleList" class="loading">Loading your tackle box...</div>
+  </div>
 </section>
 
 <section id="tournaments" class="section">
@@ -353,15 +469,12 @@ let authMode = 'login';
 let trips = [];
 let catches = [];
 let lakes = [];
+let tackleItems = [];
 let editingLakeId = null;
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   })[char]);
 }
 
@@ -388,6 +501,8 @@ function showMessage(id, message, type = 'normal') {
   element.textContent = message;
   element.style.color = type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--green)' : 'var(--muted)';
 }
+
+/* AUTHENTICATION */
 
 function setAuthMode(mode) {
   authMode = mode;
@@ -418,12 +533,9 @@ $('authForm').addEventListener('submit', async event => {
     if (authMode === 'signup') {
       const displayName = $('authName').value.trim();
       const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: { data: { display_name: displayName } }
+        email,password,options:{data:{display_name:displayName}}
       });
       if (error) throw error;
-
       if (data.session) {
         $('authMessage').textContent = 'Account created! Opening your dashboard...';
         await loadUser(data.user);
@@ -431,7 +543,7 @@ $('authForm').addEventListener('submit', async event => {
         $('authMessage').textContent = 'Account created! Check your email for a confirmation link, then come back here to log in.';
       }
     } else {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      const { data, error } = await db.auth.signInWithPassword({email,password});
       if (error) throw error;
       await loadUser(data.user);
     }
@@ -447,24 +559,12 @@ async function loadUser(user) {
   $('authMessage').textContent = 'Loading your fishing profile...';
 
   try {
-    let { data: profile, error } = await db
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .maybeSingle();
-
+    let {data:profile,error} = await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
     if (error) throw error;
 
     if (!profile) {
-      const { data: newProfile, error: insertError } = await db
-        .from('profiles')
-        .insert({
-          id: user.id,
-          display_name: user.user_metadata?.display_name || ''
-        })
-        .select()
-        .single();
-
+      const {data:newProfile,error:insertError} = await db.from('profiles')
+        .insert({id:user.id,display_name:user.user_metadata?.display_name || ''}).select().single();
       if (insertError) throw insertError;
       profile = newProfile;
     }
@@ -498,7 +598,7 @@ function fillProfile(profile) {
   $('profileLocation').textContent = location || 'Add your home waters';
   $('profileBio').textContent = bio || 'Add a short bio to tell other anglers about your fishing.';
 
-  const initials = (name || 'YB').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const initials = (name || 'YB').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase();
   $('initials').textContent = initials;
   $('profileInitials').textContent = initials;
 
@@ -509,24 +609,18 @@ function fillProfile(profile) {
 
 async function saveProfile() {
   if (!currentUser) return;
-
   const updates = {
-    display_name: $('nameInput').value.trim(),
-    home_waters: $('locationInput').value.trim(),
-    bio: $('bioInput').value.trim(),
-    updated_at: new Date().toISOString()
+    display_name:$('nameInput').value.trim(),
+    home_waters:$('locationInput').value.trim(),
+    bio:$('bioInput').value.trim(),
+    updated_at:new Date().toISOString()
   };
-
   showMessage('profileMessage','Saving profile...');
-
-  const { data, error } = await db.from('profiles')
-    .update(updates).eq('id', currentUser.id).select().single();
-
+  const {data,error} = await db.from('profiles').update(updates).eq('id',currentUser.id).select().single();
   if (error) {
     showMessage('profileMessage','Could not save: ' + error.message,'error');
     return;
   }
-
   currentProfile = data;
   fillProfile(data);
   showMessage('profileMessage','Your profile was saved to your account!','success');
@@ -534,42 +628,44 @@ async function saveProfile() {
 
 async function savePrivacy() {
   if (!currentUser) return;
-
   const visibility = document.querySelector('input[name="privacy"]:checked').value;
   showMessage('privacyMessage','Saving privacy setting...');
-
-  const { data, error } = await db.from('profiles')
-    .update({
-      profile_visibility: visibility,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', currentUser.id).select().single();
-
+  const {data,error} = await db.from('profiles').update({
+    profile_visibility:visibility,updated_at:new Date().toISOString()
+  }).eq('id',currentUser.id).select().single();
   if (error) {
     showMessage('privacyMessage','Could not save: ' + error.message,'error');
     return;
   }
-
   currentProfile = data;
   fillProfile(data);
   showMessage('privacyMessage','Your privacy preference was saved!','success');
 }
 
 async function signOut() {
-  const { error } = await db.auth.signOut();
+  const {error} = await db.auth.signOut();
   if (error) {
     alert('Could not log out: ' + error.message);
     return;
   }
+  clearUserData();
+  $('appRoot').classList.remove('visible');
+  $('authScreen').style.display = 'grid';
+  $('authForm').reset();
+  setAuthMode('login');
+}
+
+function clearUserData() {
   currentUser = null;
   currentProfile = null;
   trips = [];
   catches = [];
   lakes = [];
-  $('appRoot').classList.remove('visible');
-  $('authScreen').style.display = 'grid';
-  $('authForm').reset();
-  setAuthMode('login');
+  tackleItems = [];
+  $('tripList').innerHTML = '';
+  $('catchList').innerHTML = '';
+  $('lakeList').innerHTML = '';
+  $('tackleList').innerHTML = '';
 }
 
 function shareProfile() {
@@ -580,16 +676,16 @@ function showPage(page) {
   document.querySelectorAll('.section').forEach(section => section.classList.remove('show'));
   $(page).classList.add('show');
   document.querySelectorAll('.nav button').forEach(button => {
-    button.classList.toggle('active', button.dataset.page === page);
+    button.classList.toggle('active',button.dataset.page === page);
   });
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 
 document.querySelectorAll('.nav button').forEach(button => {
-  button.addEventListener('click', () => showPage(button.dataset.page));
+  button.addEventListener('click',() => showPage(button.dataset.page));
 });
 
-/* LOAD THE USER'S PRIVATE FISHING DATA */
+/* LOAD PRIVATE FISHING DATA */
 
 async function loadFishingData() {
   if (!currentUser) return;
@@ -597,29 +693,36 @@ async function loadFishingData() {
   $('tripList').textContent = 'Loading your trips...';
   $('catchList').textContent = 'Loading your catches...';
   $('lakeList').textContent = 'Loading your lakes...';
+  $('tackleList').textContent = 'Loading your tackle box...';
 
   try {
-    const [tripResult, catchResult, lakeResult] = await Promise.all([
+    const [tripResult,catchResult,lakeResult,tackleResult] = await Promise.all([
       db.from('fishing_trips').select('*').eq('user_id',currentUser.id).order('started_at',{ascending:false}),
       db.from('catches').select('*').eq('user_id',currentUser.id).order('caught_at',{ascending:false}),
-      db.from('lakes').select('*').eq('user_id',currentUser.id).order('name',{ascending:true})
+      db.from('lakes').select('*').eq('user_id',currentUser.id).order('name',{ascending:true}),
+      db.from('tackle_items').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false})
     ]);
 
     if (tripResult.error) throw new Error('Trips: ' + tripResult.error.message);
     if (catchResult.error) throw new Error('Catches: ' + catchResult.error.message);
     if (lakeResult.error) throw new Error('Lakes: ' + lakeResult.error.message);
+    if (tackleResult.error) throw new Error('Tackle Box: ' + tackleResult.error.message);
 
     trips = tripResult.data || [];
     catches = catchResult.data || [];
     lakes = lakeResult.data || [];
+    tackleItems = tackleResult.data || [];
 
     renderFishingData();
+    $('welcomeNotice').classList.remove('error');
+    $('welcomeNotice').textContent = 'Your account is connected. Your personal fishing records and tackle inventory are loaded.';
   } catch (error) {
     $('welcomeNotice').classList.add('error');
     $('welcomeNotice').textContent = 'We could not load your fishing records: ' + error.message;
     $('tripList').textContent = 'Could not load trips.';
     $('catchList').textContent = 'Could not load catches.';
     $('lakeList').textContent = 'Could not load lakes.';
+    $('tackleList').textContent = 'Could not load tackle inventory.';
   }
 }
 
@@ -633,6 +736,7 @@ function renderFishingData() {
   renderTrips();
   renderCatches();
   renderLakes();
+  renderTackle();
   updateStats();
   updateFormOptions();
   renderDashboardRecent();
@@ -644,7 +748,6 @@ function updateStats() {
   const weighted = catches.filter(item => Number(item.weight_lbs) > 0);
   const totalWeight = weighted.reduce((sum,item) => sum + Number(item.weight_lbs),0);
   const biggest = weighted.reduce((best,item) => Math.max(best,Number(item.weight_lbs)),0);
-
   const bestText = biggest > 0 ? biggest.toFixed(2) + ' lb' : '—';
   const weightText = totalWeight.toFixed(2) + ' lb';
 
@@ -652,12 +755,10 @@ function updateStats() {
   $('dashCatches').textContent = totalCatches;
   $('dashBest').textContent = bestText;
   $('dashWeight').textContent = weightText;
-
   $('logTrips').textContent = totalTrips;
   $('logCatches').textContent = totalCatches;
   $('logBest').textContent = bestText;
   $('logWeight').textContent = weightText;
-
   $('profileTrips').textContent = totalTrips;
   $('profileCatches').textContent = totalCatches;
   $('profileBest').textContent = bestText;
@@ -667,7 +768,6 @@ function updateFormOptions() {
   const lakeOptions = lakes.map(lake =>
     `<option value="${escapeHTML(lake.id)}">${escapeHTML(lake.name)}</option>`
   ).join('');
-
   $('tripLake').innerHTML = '<option value="">Choose a lake (optional)</option>' + lakeOptions;
   $('catchLake').innerHTML = '<option value="">Choose a lake (optional)</option>' + lakeOptions;
 
@@ -675,13 +775,11 @@ function updateFormOptions() {
     const label = trip.title || getLakeName(trip.lake_id) || 'Fishing trip';
     return `<option value="${escapeHTML(trip.id)}">${escapeHTML(label)} — ${escapeHTML(new Date(trip.started_at).toLocaleDateString())}</option>`;
   }).join('');
-
   $('catchTrip').innerHTML = '<option value="">Not linked to a trip</option>' + tripOptions;
 }
 
 function renderTrips() {
   $('tripCountPill').textContent = trips.length + (trips.length === 1 ? ' TRIP' : ' TRIPS');
-
   if (!trips.length) {
     $('tripList').innerHTML = '<div class="empty">No trips yet. Add your first fishing trip above!</div>';
     return;
@@ -691,13 +789,7 @@ function renderTrips() {
     const linkedCatches = catches.filter(item => item.trip_id === trip.id);
     const totalWeight = linkedCatches.reduce((sum,item) => sum + Number(item.weight_lbs || 0),0);
     const lakeName = getLakeName(trip.lake_id);
-    const details = [
-      lakeName,
-      trip.trip_type,
-      linkedCatches.length + (linkedCatches.length === 1 ? ' catch' : ' catches'),
-      totalWeight > 0 ? totalWeight.toFixed(2) + ' lb' : ''
-    ].filter(Boolean);
-
+    const details = [lakeName,trip.trip_type,linkedCatches.length + (linkedCatches.length === 1 ? ' catch' : ' catches'),totalWeight > 0 ? totalWeight.toFixed(2) + ' lb' : ''].filter(Boolean);
     return `
       <div class="record">
         <div class="record-title">${escapeHTML(trip.title || lakeName || 'Fishing trip')}</div>
@@ -715,7 +807,6 @@ function renderTrips() {
 
 function renderCatches() {
   $('catchCountPill').textContent = catches.length + (catches.length === 1 ? ' CATCH' : ' CATCHES');
-
   const filter = $('catchFilter').value;
   const filtered = filter === 'all' ? catches : catches.filter(item => item.species === filter);
 
@@ -730,8 +821,7 @@ function renderCatches() {
     const details = [
       item.weight_lbs ? Number(item.weight_lbs).toFixed(2) + ' lb' : '',
       item.length_inches ? Number(item.length_inches) + ' in' : '',
-      item.bait_name,
-      item.bait_color,
+      item.bait_name,item.bait_color,
       item.depth_feet !== null && item.depth_feet !== '' ? item.depth_feet + ' ft deep' : '',
       lakeName
     ].filter(Boolean);
@@ -773,7 +863,6 @@ function renderLakes() {
 function renderDashboardRecent() {
   const recentCatches = catches.slice(0,3);
   const recentTrips = trips.slice(0,3);
-
   if (!recentCatches.length && !recentTrips.length) {
     $('dashboardRecent').innerHTML = 'No activity yet. Add a trip or log your first catch to get started.';
     return;
@@ -812,7 +901,6 @@ function closeTripForm() {
 function editTrip(id) {
   const trip = trips.find(item => item.id === id);
   if (!trip) return;
-
   openTripForm();
   $('tripEditId').value = trip.id;
   $('tripFormTitle').textContent = 'Edit fishing trip';
@@ -835,56 +923,37 @@ function editTrip(id) {
   $('tripSummary').value = trip.trip_summary || '';
 }
 
-$('tripForm').addEventListener('submit', async event => {
+$('tripForm').addEventListener('submit',async event => {
   event.preventDefault();
   if (!currentUser) return;
-
   const started = $('tripStarted').value;
   const ended = $('tripEnded').value;
-
   if (ended && new Date(ended) < new Date(started)) {
     showMessage('tripMessage','The trip end time cannot be before the start time.','error');
     return;
   }
 
   const duration = ended ? Math.max(0,Math.round((new Date(ended)-new Date(started))/60000)) : null;
-
   const payload = {
-    user_id:currentUser.id,
-    title:$('tripTitle').value.trim() || null,
-    lake_id:$('tripLake').value || null,
-    trip_type:$('tripType').value,
-    started_at:new Date(started).toISOString(),
-    ended_at:ended ? new Date(ended).toISOString() : null,
-    duration_minutes:duration,
-    success_rating:numberOrNull('tripRating'),
-    air_temperature:numberOrNull('tripAir'),
-    water_temperature:numberOrNull('tripWater'),
-    wind_speed:numberOrNull('tripWind'),
-    wind_direction:$('tripWindDirection').value.trim() || null,
-    weather_conditions:$('tripWeather').value.trim() || null,
-    sky_conditions:$('tripSky').value.trim() || null,
-    water_clarity:$('tripClarity').value || null,
-    water_level:$('tripLevel').value.trim() || null,
-    notes:$('tripNotes').value.trim() || null,
-    trip_summary:$('tripSummary').value.trim() || null
+    user_id:currentUser.id,title:$('tripTitle').value.trim() || null,
+    lake_id:$('tripLake').value || null,trip_type:$('tripType').value,
+    started_at:new Date(started).toISOString(),ended_at:ended ? new Date(ended).toISOString() : null,
+    duration_minutes:duration,success_rating:numberOrNull('tripRating'),
+    air_temperature:numberOrNull('tripAir'),water_temperature:numberOrNull('tripWater'),
+    wind_speed:numberOrNull('tripWind'),wind_direction:$('tripWindDirection').value.trim() || null,
+    weather_conditions:$('tripWeather').value.trim() || null,sky_conditions:$('tripSky').value.trim() || null,
+    water_clarity:$('tripClarity').value || null,water_level:$('tripLevel').value.trim() || null,
+    notes:$('tripNotes').value.trim() || null,trip_summary:$('tripSummary').value.trim() || null
   };
 
   const id = $('tripEditId').value;
   $('saveTripBtn').disabled = true;
   showMessage('tripMessage','Saving your trip...');
-
   try {
     let result;
-    if (id) {
-      result = await db.from('fishing_trips').update(payload)
-        .eq('id',id).eq('user_id',currentUser.id).select().single();
-    } else {
-      result = await db.from('fishing_trips').insert(payload).select().single();
-    }
-
+    if (id) result = await db.from('fishing_trips').update(payload).eq('id',id).eq('user_id',currentUser.id).select().single();
+    else result = await db.from('fishing_trips').insert(payload).select().single();
     if (result.error) throw result.error;
-
     showMessage('tripMessage','Trip saved!','success');
     await loadFishingData();
     closeTripForm();
@@ -896,24 +965,16 @@ $('tripForm').addEventListener('submit', async event => {
 });
 
 async function deleteTrip(id) {
-  const trip = trips.find(item => item.id === id);
-  if (!trip) return;
-
   const linkedCount = catches.filter(item => item.trip_id === id).length;
   const warning = linkedCount
     ? `This trip has ${linkedCount} linked catch(es). Depending on the database relationship, deleting the trip may also remove those linked catches. Continue?`
     : 'Delete this fishing trip?';
-
   if (!confirm(warning)) return;
-
-  const { error } = await db.from('fishing_trips')
-    .delete().eq('id',id).eq('user_id',currentUser.id);
-
+  const {error} = await db.from('fishing_trips').delete().eq('id',id).eq('user_id',currentUser.id);
   if (error) {
     alert('Could not delete trip: ' + error.message);
     return;
   }
-
   await loadFishingData();
 }
 
@@ -947,7 +1008,6 @@ function closeCatchForm() {
 function editCatch(id) {
   const item = catches.find(catchItem => catchItem.id === id);
   if (!item) return;
-
   openCatchForm();
   $('catchEditId').value = item.id;
   $('catchFormTitle').textContent = 'Edit catch';
@@ -970,65 +1030,45 @@ function editCatch(id) {
   $('catchNotes').value = item.notes || '';
 }
 
-$('catchTrip').addEventListener('change', () => {
+$('catchTrip').addEventListener('change',() => {
   const trip = trips.find(item => item.id === $('catchTrip').value);
   if (!trip) return;
   if (trip.lake_id) $('catchLake').value = trip.lake_id;
   if (trip.water_temperature !== null) $('catchWater').value = trip.water_temperature;
   if (trip.weather_conditions) $('catchWeather').value = trip.weather_conditions;
-  if (trip.wind_speed !== null) {
-    $('catchWind').value = trip.wind_speed + ' mph' + (trip.wind_direction ? ' ' + trip.wind_direction : '');
-  }
+  if (trip.wind_speed !== null) $('catchWind').value = trip.wind_speed + ' mph' + (trip.wind_direction ? ' ' + trip.wind_direction : '');
 });
 
-$('catchForm').addEventListener('submit', async event => {
+$('catchForm').addEventListener('submit',async event => {
   event.preventDefault();
   if (!currentUser) return;
-
   const weight = numberOrNull('catchWeight');
   const length = numberOrNull('catchLength');
   const depth = numberOrNull('catchDepth');
-
-  if (weight !== null && weight < 0 || length !== null && length < 0 || depth !== null && depth < 0) {
+  if ((weight !== null && weight < 0) || (length !== null && length < 0) || (depth !== null && depth < 0)) {
     showMessage('catchMessage','Weight, length, and depth cannot be negative.','error');
     return;
   }
 
   const payload = {
-    user_id:currentUser.id,
-    species:$('catchSpecies').value,
-    caught_at:new Date($('catchDate').value).toISOString(),
-    weight_lbs:weight,
-    length_inches:length,
-    trip_id:$('catchTrip').value || null,
-    lake_id:$('catchLake').value || null,
-    bait_name:$('catchBait').value.trim() || null,
-    bait_color:$('catchColor').value.trim() || null,
-    presentation:$('catchPresentation').value.trim() || null,
-    depth_feet:depth,
-    structure:$('catchStructure').value.trim() || null,
-    water_temperature_f:numberOrNull('catchWater'),
-    weather_conditions:$('catchWeather').value.trim() || null,
-    wind_conditions:$('catchWind').value.trim() || null,
-    photo_url:$('catchPhoto').value.trim() || null,
-    notes:$('catchNotes').value.trim() || null
+    user_id:currentUser.id,species:$('catchSpecies').value,
+    caught_at:new Date($('catchDate').value).toISOString(),weight_lbs:weight,length_inches:length,
+    trip_id:$('catchTrip').value || null,lake_id:$('catchLake').value || null,
+    bait_name:$('catchBait').value.trim() || null,bait_color:$('catchColor').value.trim() || null,
+    presentation:$('catchPresentation').value.trim() || null,depth_feet:depth,
+    structure:$('catchStructure').value.trim() || null,water_temperature_f:numberOrNull('catchWater'),
+    weather_conditions:$('catchWeather').value.trim() || null,wind_conditions:$('catchWind').value.trim() || null,
+    photo_url:$('catchPhoto').value.trim() || null,notes:$('catchNotes').value.trim() || null
   };
 
   const id = $('catchEditId').value;
   $('saveCatchBtn').disabled = true;
   showMessage('catchMessage','Saving your catch...');
-
   try {
     let result;
-    if (id) {
-      result = await db.from('catches').update(payload)
-        .eq('id',id).eq('user_id',currentUser.id).select().single();
-    } else {
-      result = await db.from('catches').insert(payload).select().single();
-    }
-
+    if (id) result = await db.from('catches').update(payload).eq('id',id).eq('user_id',currentUser.id).select().single();
+    else result = await db.from('catches').insert(payload).select().single();
     if (result.error) throw result.error;
-
     showMessage('catchMessage','Catch saved!','success');
     await loadFishingData();
     closeCatchForm();
@@ -1041,15 +1081,11 @@ $('catchForm').addEventListener('submit', async event => {
 
 async function deleteCatch(id) {
   if (!confirm('Delete this catch from your fishing log?')) return;
-
-  const { error } = await db.from('catches')
-    .delete().eq('id',id).eq('user_id',currentUser.id);
-
+  const {error} = await db.from('catches').delete().eq('id',id).eq('user_id',currentUser.id);
   if (error) {
     alert('Could not delete catch: ' + error.message);
     return;
   }
-
   await loadFishingData();
 }
 
@@ -1070,7 +1106,6 @@ function resetLakeForm() {
 function editLake(id) {
   const lake = lakes.find(item => item.id === id);
   if (!lake) return;
-
   editingLakeId = id;
   $('lakeName').value = lake.name || '';
   $('lakeState').value = lake.state || '';
@@ -1084,37 +1119,24 @@ function editLake(id) {
 
 async function saveLake() {
   if (!currentUser) return;
-
   const name = $('lakeName').value.trim();
   if (!name) {
     showMessage('lakeMessage','Please enter a lake name.','error');
     return;
   }
-
   const payload = {
-    user_id:currentUser.id,
-    name,
-    state:$('lakeState').value.trim() || null,
-    country:$('lakeCountry').value.trim() || null,
-    waterbody_type:$('lakeType').value,
+    user_id:currentUser.id,name,state:$('lakeState').value.trim() || null,
+    country:$('lakeCountry').value.trim() || null,waterbody_type:$('lakeType').value,
     notes:$('lakeNotes').value.trim() || null
   };
-
   showMessage('lakeMessage','Saving lake...');
-
   let result;
-  if (editingLakeId) {
-    result = await db.from('lakes').update(payload)
-      .eq('id',editingLakeId).eq('user_id',currentUser.id).select().single();
-  } else {
-    result = await db.from('lakes').insert(payload).select().single();
-  }
-
+  if (editingLakeId) result = await db.from('lakes').update(payload).eq('id',editingLakeId).eq('user_id',currentUser.id).select().single();
+  else result = await db.from('lakes').insert(payload).select().single();
   if (result.error) {
     showMessage('lakeMessage','Could not save lake: ' + result.error.message,'error');
     return;
   }
-
   resetLakeForm();
   showMessage('lakeMessage','Lake saved!','success');
   await loadFishingData();
@@ -1123,32 +1145,246 @@ async function saveLake() {
 async function deleteLake(id) {
   const linkedTrips = trips.filter(item => item.lake_id === id).length;
   const linkedCatches = catches.filter(item => item.lake_id === id).length;
-
   if (linkedTrips || linkedCatches) {
     alert('This lake is currently connected to one or more fishing records. Remove or change those lake selections first so your history stays intact.');
     return;
   }
-
   if (!confirm('Delete this lake from your saved lakes?')) return;
-
-  const { error } = await db.from('lakes')
-    .delete().eq('id',id).eq('user_id',currentUser.id);
-
+  const {error} = await db.from('lakes').delete().eq('id',id).eq('user_id',currentUser.id);
   if (error) {
     alert('Could not delete lake: ' + error.message);
     return;
   }
-
   await loadFishingData();
 }
 
+/* TACKLE BOX */
+
+function updateTackleFields() {
+  const category = $('tackleCategory').value;
+  $('lureFields').classList.toggle('show',category === 'Lures & Baits');
+  $('rodFields').classList.toggle('show',category === 'Rods');
+  $('reelFields').classList.toggle('show',category === 'Reels');
+  $('lineFields').classList.toggle('show',category === 'Fishing Line');
+}
+
+$('tackleCategory').addEventListener('change',updateTackleFields);
+
+function renderTackle() {
+  const total = tackleItems.reduce((sum,item) => sum + Number(item.quantity || 0),0);
+  const lureCount = tackleItems.filter(item => item.category === 'Lures & Baits').length;
+  const rodReelCount = tackleItems.filter(item => ['Rods','Reels'].includes(item.category)).length;
+  const lineCount = tackleItems.filter(item => item.category === 'Fishing Line').length;
+
+  $('tackleTotal').textContent = total;
+  $('tackleLures').textContent = lureCount;
+  $('tackleRodsReels').textContent = rodReelCount;
+  $('tackleLine').textContent = lineCount;
+
+  const search = $('tackleSearch').value.trim().toLowerCase();
+  const category = $('tackleFilter').value;
+
+  const filtered = tackleItems.filter(item => {
+    const matchesCategory = category === 'all' || item.category === category;
+    const searchable = [
+      item.name,item.brand,item.model,item.color,item.category,item.subcategory,
+      item.weight,item.size,item.notes,item.rod_length,item.rod_power,item.rod_action,
+      item.reel_gear_ratio,item.line_type,item.line_strength
+    ].join(' ').toLowerCase();
+    return matchesCategory && searchable.includes(search);
+  });
+
+  $('tackleCountPill').textContent = filtered.length + (filtered.length === 1 ? ' ITEM' : ' ITEMS');
+
+  if (!filtered.length) {
+    $('tackleList').innerHTML = tackleItems.length
+      ? '<div class="tackle-empty">No gear matches that search. Try another term or category.</div>'
+      : '<div class="tackle-empty"><h3>Your tackle box is empty.</h3><p>Add your first lure, rod, reel, or line setup to start building your inventory.</p><button class="btn" onclick="openTackleForm()">＋ Add your first item</button></div>';
+    return;
+  }
+
+  $('tackleList').innerHTML = filtered.map(item => {
+    const details = [
+      item.brand,item.model,item.subcategory,item.color,
+      item.weight,item.size,
+      item.rod_length,item.rod_power,item.rod_action,
+      item.reel_gear_ratio ? 'Gear ratio ' + item.reel_gear_ratio : '',
+      item.line_type,item.line_strength
+    ].filter(Boolean);
+
+    const activeClass = item.is_active ? 'tackle-active' : 'tackle-active tackle-inactive';
+    const activeText = item.is_active ? 'IN USE' : 'NOT IN USE';
+
+    return `
+      <div class="record">
+        <div class="row">
+          <div>
+            <div class="tackle-category">${escapeHTML(item.category || 'Other')}</div>
+            <div class="record-title">${escapeHTML(item.name)}</div>
+          </div>
+          <span class="${activeClass}">${activeText}</span>
+        </div>
+        <div class="record-meta">Quantity: ${escapeHTML(item.quantity ?? 1)}</div>
+        ${details.length ? `<div class="record-details">${details.map(value => `<span>${escapeHTML(value)}</span>`).join('')}</div>` : ''}
+        ${item.notes ? `<p class="muted">${escapeHTML(item.notes)}</p>` : ''}
+        <div class="record-actions">
+          <button class="btn secondary" onclick="editTackle('${item.id}')">Edit</button>
+          <button class="btn ghost" onclick="toggleTackleActive('${item.id}')">${item.is_active ? 'Mark not in use' : 'Mark in use'}</button>
+          <button class="btn danger" onclick="deleteTackle('${item.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openTackleForm() {
+  $('tackleForm').reset();
+  $('tackleEditId').value = '';
+  $('tackleCategory').value = 'Lures & Baits';
+  $('tackleQuantity').value = '1';
+  $('tackleActive').checked = true;
+  $('tackleFormTitle').textContent = 'Add gear to your tackle box';
+  $('saveTackleBtn').textContent = 'Save gear';
+  $('tackleFormCard').style.display = 'block';
+  showMessage('tackleMessage','');
+  updateTackleFields();
+  $('tackleFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeTackleForm() {
+  $('tackleFormCard').style.display = 'none';
+}
+
+function editTackle(id) {
+  const item = tackleItems.find(entry => entry.id === id);
+  if (!item) return;
+
+  openTackleForm();
+  $('tackleEditId').value = item.id;
+  $('tackleFormTitle').textContent = 'Edit gear';
+  $('saveTackleBtn').textContent = 'Save changes';
+  $('tackleName').value = item.name || '';
+  $('tackleCategory').value = item.category || 'Other';
+  $('tackleBrand').value = item.brand || '';
+  $('tackleModel').value = item.model || '';
+  $('tackleColor').value = item.color || '';
+  $('tackleQuantity').value = item.quantity ?? 1;
+  $('tackleSubcategory').value = item.subcategory || '';
+  $('tackleWeight').value = item.weight || '';
+  $('tackleSize').value = item.size || '';
+  $('tackleRodLength').value = item.rod_length || '';
+  $('tackleRodPower').value = item.rod_power || '';
+  $('tackleRodAction').value = item.rod_action || '';
+  $('tackleGearRatio').value = item.reel_gear_ratio || '';
+  $('tackleLineType').value = item.line_type || '';
+  $('tackleLineStrength').value = item.line_strength || '';
+  $('tackleNotes').value = item.notes || '';
+  $('tackleActive').checked = item.is_active !== false;
+  updateTackleFields();
+}
+
+$('tackleForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const name = $('tackleName').value.trim();
+  const quantity = Number($('tackleQuantity').value);
+  const category = $('tackleCategory').value;
+
+  if (!name) {
+    showMessage('tackleMessage','Please enter a gear name.','error');
+    return;
+  }
+  if (!Number.isInteger(quantity) || quantity < 0) {
+    showMessage('tackleMessage','Quantity must be a whole number of zero or more.','error');
+    return;
+  }
+
+  const payload = {
+    user_id:currentUser.id,
+    name,
+    category,
+    brand:$('tackleBrand').value.trim() || null,
+    model:$('tackleModel').value.trim() || null,
+    color:category === 'Lures & Baits' ? ($('tackleColor').value.trim() || null) : null,
+    quantity,
+    subcategory:category === 'Lures & Baits' ? ($('tackleSubcategory').value || null) : null,
+    weight:category === 'Lures & Baits' ? ($('tackleWeight').value.trim() || null) : null,
+    size:category === 'Lures & Baits' ? ($('tackleSize').value.trim() || null) : null,
+    rod_length:category === 'Rods' ? ($('tackleRodLength').value.trim() || null) : null,
+    rod_power:category === 'Rods' ? ($('tackleRodPower').value || null) : null,
+    rod_action:category === 'Rods' ? ($('tackleRodAction').value || null) : null,
+    reel_gear_ratio:category === 'Reels' ? ($('tackleGearRatio').value.trim() || null) : null,
+    line_type:category === 'Fishing Line' ? ($('tackleLineType').value || null) : null,
+    line_strength:category === 'Fishing Line' ? ($('tackleLineStrength').value.trim() || null) : null,
+    notes:$('tackleNotes').value.trim() || null,
+    is_active:$('tackleActive').checked,
+    updated_at:new Date().toISOString()
+  };
+
+  const id = $('tackleEditId').value;
+  $('saveTackleBtn').disabled = true;
+  showMessage('tackleMessage','Saving your gear...');
+
+  try {
+    let result;
+    if (id) {
+      result = await db.from('tackle_items').update(payload)
+        .eq('id',id).eq('user_id',currentUser.id).select().single();
+    } else {
+      result = await db.from('tackle_items').insert(payload).select().single();
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage('tackleMessage','Gear saved!','success');
+    await loadFishingData();
+    closeTackleForm();
+  } catch (error) {
+    showMessage('tackleMessage','Could not save gear: ' + error.message,'error');
+  } finally {
+    $('saveTackleBtn').disabled = false;
+  }
+});
+
+async function toggleTackleActive(id) {
+  const item = tackleItems.find(entry => entry.id === id);
+  if (!item || !currentUser) return;
+
+  const {error} = await db.from('tackle_items')
+    .update({is_active:!item.is_active,updated_at:new Date().toISOString()})
+    .eq('id',id).eq('user_id',currentUser.id);
+
+  if (error) {
+    alert('Could not update gear: ' + error.message);
+    return;
+  }
+  await loadFishingData();
+}
+
+async function deleteTackle(id) {
+  const item = tackleItems.find(entry => entry.id === id);
+  if (!item || !currentUser) return;
+  if (!confirm(`Delete "${item.name}" from your tackle box?`)) return;
+
+  const {error} = await db.from('tackle_items')
+    .delete().eq('id',id).eq('user_id',currentUser.id);
+
+  if (error) {
+    alert('Could not delete gear: ' + error.message);
+    return;
+  }
+  await loadFishingData();
+}
+
+$('tackleSearch').addEventListener('input',renderTackle);
+$('tackleFilter').addEventListener('change',renderTackle);
+
+/* FILTERS AND AUTH SESSION */
+
 $('catchFilter').addEventListener('change',renderCatches);
 
-/* AUTH SESSION */
-
 async function startApp() {
-  const { data, error } = await db.auth.getSession();
-
+  const {data,error} = await db.auth.getSession();
   if (error) {
     showMessage('authMessage',error.message,'error');
     return;
@@ -1160,15 +1396,11 @@ async function startApp() {
     $('authScreen').style.display = 'grid';
   }
 
-  db.auth.onAuthStateChange((event, session) => {
+  db.auth.onAuthStateChange((event,session) => {
     if (session && (!currentUser || currentUser.id !== session.user.id)) {
       setTimeout(() => loadUser(session.user),0);
     } else if (!session && currentUser) {
-      currentUser = null;
-      currentProfile = null;
-      trips = [];
-      catches = [];
-      lakes = [];
+      clearUserData();
       $('appRoot').classList.remove('visible');
       $('authScreen').style.display = 'grid';
       setAuthMode('login');
@@ -1177,6 +1409,7 @@ async function startApp() {
 }
 
 setAuthMode('login');
+updateTackleFields();
 startApp();
 </script>
 </body>
