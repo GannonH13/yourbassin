@@ -884,6 +884,7 @@ function renderDashboardRecent() {
       <span class="pill">${escapeHTML(item.kind.toUpperCase())}</span>
     </div>`).join('');
 }
+
 /* AUTOMATIC TRIP WEATHER */
 async function fetchTripWeather() {
   const button = $('fetchTripWeatherBtn');
@@ -908,25 +909,37 @@ async function fetchTripWeather() {
   }
 
   button.disabled = true;
-  status.textContent = 'Finding lake location and retrieving weather...';
+  status.textContent = 'Retrieving weather...';
 
   try {
-    const locationQuery = [lake.name, lake.state, lake.country]
-      .filter(Boolean).join(' ');
+    let latitude;
+    let longitude;
+    let locationName;
 
-    const geoResponse = await fetch(
-      'https://geocoding-api.open-meteo.com/v1/search?name=' +
-      encodeURIComponent(locationQuery) + '&count=10&language=en&format=json'
-    );
+    if (lake.name.toLowerCase().includes('logan martin')) {
+      latitude = 33.5305;
+      longitude = -86.1882;
+      locationName = 'Logan Martin Lake, Alabama';
+    } else {
+      const geoResponse = await fetch(
+        'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(lake.name.trim()) +
+        '&count=10&language=en&format=json'
+      );
 
-    if (!geoResponse.ok) throw new Error('Could not find lake location.');
+      if (!geoResponse.ok) throw new Error('Could not find lake location.');
 
-    const geoData = await geoResponse.json();
-    if (!geoData.results?.length) {
-      throw new Error('Lake not found. Check its name and state.');
+      const geoData = await geoResponse.json();
+
+      if (!geoData.results?.length) {
+        throw new Error('Lake location not found. Try adding a nearby town as the lake name.');
+      }
+
+      latitude = geoData.results[0].latitude;
+      longitude = geoData.results[0].longitude;
+      locationName = geoData.results[0].name;
     }
 
-    const location = geoData.results[0];
     const selectedDate = tripDate.slice(0, 10);
     const selectedHour = Number(tripDate.slice(11, 13));
     const today = new Date().toISOString().slice(0, 10);
@@ -949,8 +962,8 @@ async function fetchTripWeather() {
     }
 
     const params = new URLSearchParams({
-      latitude: location.latitude,
-      longitude: location.longitude,
+      latitude,
+      longitude,
       start_date: selectedDate,
       end_date: selectedDate,
       hourly: 'temperature_2m,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m',
@@ -980,7 +993,7 @@ async function fetchTripWeather() {
     const pressure = hourly.surface_pressure[index];
     const code = hourly.weather_code[index];
 
-    const compass = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    const compass = ['N','NNE','NE','ENE','E','ESE','SE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 
     const descriptions = {
       0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',
@@ -993,23 +1006,29 @@ async function fetchTripWeather() {
 
     if (temperature != null) $('tripAir').value = temperature;
     if (wind != null) $('tripWind').value = wind;
-    if (direction != null) $('tripWindDirection').value =
-      compass[Math.round(direction / 22.5) % 16];
 
-    if (code != null) $('tripWeather').value =
-      descriptions[code] || 'Variable conditions';
+    if (direction != null) {
+      $('tripWindDirection').value =
+        compass[Math.round(direction / 22.5) % 16];
+    }
 
-    if (clouds != null) $('tripCloud').value =
-      clouds <= 10 ? 'Sunny / Clear' :
-      clouds <= 35 ? 'Mostly sunny' :
-      clouds <= 65 ? 'Partly cloudy' :
-      clouds <= 85 ? 'Mostly cloudy' : 'Overcast';
+    if (code != null) {
+      $('tripWeather').value = descriptions[code] || 'Variable conditions';
+    }
+
+    if (clouds != null) {
+      $('tripCloud').value =
+        clouds <= 10 ? 'Sunny / Clear' :
+        clouds <= 35 ? 'Mostly sunny' :
+        clouds <= 65 ? 'Partly cloudy' :
+        clouds <= 85 ? 'Mostly cloudy' : 'Overcast';
+    }
 
     if (pressure != null) {
       $('tripPressure').value = (pressure / 33.8638867).toFixed(2);
     }
 
-    status.textContent = 'Weather loaded for ' + location.name +
+    status.textContent = 'Weather loaded for ' + locationName +
       '. Review the values before saving.';
 
   } catch (error) {
@@ -1018,6 +1037,7 @@ async function fetchTripWeather() {
     button.disabled = false;
   }
 }
+
 /* TRIP FORM */
 
 function openTripForm() {
