@@ -284,7 +284,8 @@ select.field{color-scheme:dark}
         <div><label class="field-label">Wind speed (mph)</label><input class="field" id="tripWind" type="number" step="0.1"></div>
         <div><label class="field-label">Wind direction</label><input class="field" id="tripWindDirection" placeholder="e.g. NW"></div>
         <div><label class="field-label">Weather conditions</label><input class="field" id="tripWeather" placeholder="e.g. Partly cloudy"></div>
-        <div><label class="field-label">Sky conditions</label><input class="field" id="tripSky" placeholder="e.g. Overcast"></div>
+        <div><label class="field-label">Cloud cover</label><select class="field" id="tripCloud"><option value="">Not recorded</option><option>Sunny / Clear</option><option>Mostly sunny</option><option>Partly cloudy</option><option>Mostly cloudy</option><option>Overcast</option></select></div>
+        <div><label class="field-label">Barometric pressure (inHg)</label><input class="field" id="tripPressure" type="number" min="0" step="0.01" placeholder="e.g. 30.12"></div>
         <div><label class="field-label">Water clarity</label><select class="field" id="tripClarity"><option value="">Not recorded</option><option>Clear</option><option>Stained</option><option>Muddy</option><option>Very muddy</option></select></div>
         <div><label class="field-label">Water level</label><input class="field" id="tripLevel" placeholder="e.g. Normal, high, falling"></div>
         <div class="full"><label class="field-label">Trip notes</label><textarea class="field" id="tripNotes"></textarea></div>
@@ -916,7 +917,8 @@ function editTrip(id) {
   $('tripWind').value = trip.wind_speed ?? '';
   $('tripWindDirection').value = trip.wind_direction || '';
   $('tripWeather').value = trip.weather_conditions || '';
-  $('tripSky').value = trip.sky_conditions || '';
+  $('tripCloud').value = trip.cloud_cover || '';
+  $('tripPressure').value = trip.barometric_pressure ?? '';
   $('tripClarity').value = trip.water_clarity || '';
   $('tripLevel').value = trip.water_level || '';
   $('tripNotes').value = trip.notes || '';
@@ -941,7 +943,9 @@ $('tripForm').addEventListener('submit',async event => {
     duration_minutes:duration,success_rating:numberOrNull('tripRating'),
     air_temperature:numberOrNull('tripAir'),water_temperature:numberOrNull('tripWater'),
     wind_speed:numberOrNull('tripWind'),wind_direction:$('tripWindDirection').value.trim() || null,
-    weather_conditions:$('tripWeather').value.trim() || null,sky_conditions:$('tripSky').value.trim() || null,
+    weather_conditions:$('tripWeather').value.trim() || null,
+    cloud_cover:$('tripCloud').value || null,
+    barometric_pressure:numberOrNull('tripPressure'),
     water_clarity:$('tripClarity').value || null,water_level:$('tripLevel').value.trim() || null,
     notes:$('tripNotes').value.trim() || null,trip_summary:$('tripSummary').value.trim() || null
   };
