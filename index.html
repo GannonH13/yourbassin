@@ -156,15 +156,16 @@ select.field{color-scheme:dark}
 <div class="app" id="appRoot">
 <aside class="side">
   <div class="brand">Your<span>Bassin</span></div>
-  <nav class="nav">
-    <button class="active" data-page="dashboard"><b>⌂</b> Dashboard</button>
-    <button data-page="profile"><b>◎</b> My Profile</button>
-    <button data-page="lakes"><b>⌁</b> Lakes & Maps</button>
-    <button data-page="log"><b>▤</b> Fishing Log</button>
-    <button data-page="tackle"><b>⌑</b> Tackle Box</button>
-    <button data-page="tournaments"><b>♜</b> Tournaments</button>
-    <button data-page="settings"><b>⚙</b> Settings</button>
-  </nav>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><b>⌂</b> Dashboard</button>
+  <button data-page="profile"><b>◎</b> My Profile</button>
+  <button data-page="lakes"><b>⌁</b> Lakes & Maps</button>
+  <button data-page="log"><b>▤</b> Fishing Log</button>
+  <button data-page="tackle"><b>⌑</b> Tackle Box</button>
+  <button data-page="coach"><b>✦</b> AI Coach</button>
+  <button data-page="tournaments"><b>♜</b> Tournaments</button>
+  <button data-page="settings"><b>⚙</b> Settings</button>
+</nav>
   <div class="side-note">YOUR WATER. YOUR DATA. YOUR BASSIN.</div>
   <button class="btn secondary" style="margin:12px" onclick="signOut()">Log out</button>
 </aside>
@@ -450,6 +451,50 @@ select.field{color-scheme:dark}
       </select>
     </div>
     <div id="tackleList" class="loading">Loading your tackle box...</div>
+  </div>
+</section>
+
+<section id="coach" class="section">
+  <div class="top">
+    <div>
+      <div class="eyebrow">YOUR PERSONAL FISHING INTELLIGENCE</div>
+      <h1>AI Fishing Coach</h1>
+      <div class="muted">Your fishing data. Smarter decisions. More bass.</div>
+    </div>
+    <span class="pill">YOURBASSIN AI</span>
+  </div>
+
+  <div class="card">
+    <h2>Meet your fishing coach.</h2>
+    <p class="muted">
+      Get help choosing baits, understanding conditions, finding patterns,
+      and preparing for your next fishing trip.
+    </p>
+    <div class="divider"></div>
+    <label class="field-label">What do you want help with?</label>
+    <textarea
+      class="field"
+      id="coachQuestion"
+      placeholder="Example: I'm fishing Logan Martin this weekend. What should I throw?"
+      rows="4"
+    ></textarea>
+    <button class="btn" id="askCoachBtn" type="button" disabled>
+      ✦ Ask YourBassin AI
+    </button>
+    <p class="muted small" style="margin-top:10px">
+      AI connection is coming next.
+    </p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Your fishing intelligence</h2>
+    <p class="muted">
+      Your saved trips, catches, and tackle inventory will help your coach
+      understand your fishing history.
+    </p>
+    <div id="coachResponse" class="empty">
+      Your personalized fishing insights will appear here.
+    </div>
   </div>
 </section>
 
